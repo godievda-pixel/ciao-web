@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#091BBD">
-<meta name="ciao-build" content="ciao-web-v84-2-20261206">
+<meta name="ciao-build" content="ciao-web-v85-20261206">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3118,12 +3118,12 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     return formHtml+info+__cw20PredictionsHtml(d)+extras;
   }
 
-  function __cw20StatValue(o,key){if(!o)return null;if(key==='xg')return o.xg?.actual??o.expected_goals??null;return o[key]??null}
-  function __cw20FmtStat(v,percent=false){const n=Number(v);if(!Number.isFinite(n))return '—';const s=Math.abs(n-Math.round(n))<.001?String(Math.round(n)):n.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');return percent?s+'%':s}
+  function __cw20StatValue(o,key){if(!o)return null;if(key==='xg')return o.xg?.actual??o.expected_goals??(typeof o.xg==='number'||typeof o.xg==='string'?o.xg:null);return o[key]??null}
+  function __cw20FmtStat(v,percent=false){const n=__cw85StatNumber(v);if(n==null)return '—';const s=Math.abs(n-Math.round(n))<.001?String(Math.round(n)):n.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');return percent?s+'%':s}
   function __cw20StatRows(d){
     const s=d?.stats?.stats||{},h=s.home||{},a=s.away||{};
     const defs=[['xg','xG',false],['ball_possession','Владение',true],['total_shots','Удары',false],['shots_on_target','В створ',false],['big_chances','Голевые моменты',false],['corner_kicks','Угловые',false]];
-    return defs.map(([k,label,pct])=>{const hv=__cw20StatValue(h,k),av=__cw20StatValue(a,k);if(hv==null&&av==null)return '';const hn=Number(hv)||0,an=Number(av)||0,max=Math.max(Math.abs(hn),Math.abs(an),1),hw=pct?Math.min(100,Math.abs(hn)):Math.min(100,Math.abs(hn)/max*100),aw=pct?Math.min(100,Math.abs(an)):Math.min(100,Math.abs(an)/max*100);return `<div class="cw20-stat-row"><div class="cw20-stat-value">${__cw20FmtStat(hv,pct)}</div><div class="cw20-stat-mid"><div class="cw20-stat-label">${label}</div><div class="cw20-stat-bars"><div class="cw20-stat-half home"><i class="cw20-stat-bar" style="width:${hw}%"></i></div><div class="cw20-stat-half away"><i class="cw20-stat-bar" style="width:${aw}%"></i></div></div></div><div class="cw20-stat-value away">${__cw20FmtStat(av,pct)}</div></div>`}).join('');
+    return defs.map(([k,label,pct])=>{const hv=__cw20StatValue(h,k),av=__cw20StatValue(a,k);if(hv==null&&av==null)return '';const hn=__cw85StatNumber(hv),an=__cw85StatNumber(av),known=hn!=null&&an!=null,max=Math.max(hn??0,an??0,1),hw=known?(pct?Math.min(100,hn):Math.min(100,hn/max*100)):0,aw=known?(pct?Math.min(100,an):Math.min(100,an/max*100)):0;return `<div class="cw20-stat-row"><div class="cw20-stat-value">${__cw20FmtStat(hv,pct)}</div><div class="cw20-stat-mid"><div class="cw20-stat-label">${label}</div><div class="cw20-stat-bars"><div class="cw20-stat-half home"><i class="cw20-stat-bar" style="width:${hw}%"></i></div><div class="cw20-stat-half away"><i class="cw20-stat-bar" style="width:${aw}%"></i></div></div></div><div class="cw20-stat-value away">${__cw20FmtStat(av,pct)}</div></div>`}).join('');
   }
   function __cw20StatsHtml(d){
     const s=d?.stats?.stats||{},h=s.home||{},a=s.away||{},primary=__cw20StatRows(d);
@@ -3501,8 +3501,8 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
   __cw2017FavoriteReminder=function(){return __cw211ReminderBase()+__cw211TodayHtml()};
 
   function __cw212Val(o,key){if(!o)return null;if(key==='xg')return o?.xg?.actual??o?.expected_goals??null;return o?.[key]??null}
-  function __cw212Pair(d,key,pct=false){const h=__cw212Val(d?.stats?.stats?.home,key),a=__cw212Val(d?.stats?.stats?.away,key),f=v=>{const n=Number(v);if(!Number.isFinite(n))return '—';return pct?`${Math.round(n)}%`:(Math.abs(n-Math.round(n))<.01?String(Math.round(n)):n.toFixed(2))};return [f(h),f(a)]}
-  function __cw212BestPlayer(d){const arr=Array.isArray(d?.player_stats?.player_stats)?d.player_stats.player_stats:[],names=typeof __cw20PlayerNameMap==='function'?__cw20PlayerNameMap(d):new Map(),best=arr.filter(p=>Number.isFinite(Number(p?.rating))).sort((a,b)=>Number(b.rating)-Number(a.rating))[0];if(!best)return null;const n=names.get(Number(best.player_id))||{};return {name:n.name||best.player_name||best.name||`Игрок ${best.player_id}`,team:n.team||'',rating:Number(best.rating)}}
+  function __cw212Pair(d,key,pct=false){const h=__cw212Val(d?.stats?.stats?.home,key),a=__cw212Val(d?.stats?.stats?.away,key),f=v=>{const n=__cw85StatNumber(v);if(n==null)return '—';return pct?`${Math.round(n)}%`:(Math.abs(n-Math.round(n))<.01?String(Math.round(n)):n.toFixed(2))};return [f(h),f(a)]}
+  function __cw212BestPlayer(d){const arr=Array.isArray(d?.player_stats?.player_stats)?d.player_stats.player_stats:[],names=typeof __cw20PlayerNameMap==='function'?__cw20PlayerNameMap(d):new Map(),best=arr.filter(p=>p?.rating!=null&&p.rating!==''&&Number.isFinite(Number(p.rating))&&Number(p.rating)>0).sort((a,b)=>Number(b.rating)-Number(a.rating))[0];if(!best)return null;const n=names.get(Number(best.player_id))||{};return {name:n.name||best.player_name||best.name||`Игрок ${best.player_id}`,team:n.team||'',rating:Number(best.rating)}}
   function __cw213RecentEvents(d){const raw=Array.isArray(d?.incidents?.incidents)?d.incidents.incidents:[],events=raw.filter(e=>['goal','card','substitution','var'].some(t=>String(e?.type||'').toLowerCase().includes(t))).sort((a,b)=>(Number(b.minute)||0)-(Number(a.minute)||0)||((Number(b.added_time)||0)-(Number(a.added_time)||0))).slice(0,4);return events.map(e=>{const t=String(e?.type||'').toLowerCase(),min=`${Number(e.minute)||0}${e.added_time?`+${Number(e.added_time)}`:''}′`,icon=t==='goal'?'⚽':t.includes('card')?(String(e.card_type).toLowerCase()==='red'?'🟥':'🟨'):t.includes('substitution')?'↕':'🎥',name=e.player||e.player_in||e.text||'Событие';return {type:t,text:`${icon} ${name} · ${min}`}})}
   function __cw212OverviewLiveHtml(d){const xg=__cw212Pair(d,'xg'),pos=__cw212Pair(d,'ball_possession',true),sh=__cw212Pair(d,'total_shots'),sot=__cw212Pair(d,'shots_on_target'),best=__cw212BestPlayer(d),recent=__cw213RecentEvents(d);const item=(label,pair)=>`<div class="cw212-live-stat"><span>${label}</span><b>${esc(pair[0])}<i>—</i>${esc(pair[1])}</b></div>`;return `<section class="mc-section cw212-overview-live" data-cw212-overview-live><div class="mc-section-head"><div class="mc-section-title">Матч сейчас</div><div class="mc-section-note">${String(d?.status||'').toLowerCase()==='live'?'LIVE':'ключевые показатели'}</div></div><div class="cw212-live-grid">${item('xG',xg)}${item('Владение',pos)}${item('Удары',sh)}${item('В створ',sot)}</div>${best?`<div class="cw212-best"><div><span>Лучший игрок</span><b>${esc(best.name)}${best.team?` · ${esc(best.team)}`:''}</b></div><strong>${best.rating.toFixed(1)}</strong></div>`:''}${recent.length?`<div class="cw213-recent">${recent.map(e=>`<span class="cw213-event ${e.type==='goal'?'goal':''}">${esc(e.text)}</span>`).join('')}</div>`:''}</section>`}
   const __cw212OverviewBase=__cw20OverviewHtml;
@@ -3765,7 +3765,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     try{await __cwNotifRouteFromUrl()}catch(_e){}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
-  const __CW22_BUILD='ciao-web-v84-2-20261206';
+  const __CW22_BUILD='ciao-web-v85-20261206';
   const __CW22_VIEW_KEY='ciao:v22:view';
   const __CW22_VIEW_MAX_AGE=6*60*60*1000;
   const __cw22SeenIncidents=new Map();
@@ -6643,7 +6643,7 @@ function __cw66CompactState(d){
   else if(status==='postponed')state='ПЕРЕНЕСЁН';
   else if(status==='cancelled')state='ОТМЕНЁН';
   const stat=d?.stats?.stats||{},homeStats=stat?.home||{},awayStats=stat?.away||{};
-  const xgh=Number(homeStats?.expected_goals??homeStats?.xg?.actual??homeStats?.xg),xga=Number(awayStats?.expected_goals??awayStats?.xg?.actual??awayStats?.xg);
+  const xgh=__cw85StatNumber(homeStats?.expected_goals??homeStats?.xg?.actual??homeStats?.xg),xga=__cw85StatNumber(awayStats?.expected_goals??awayStats?.xg?.actual??awayStats?.xg);
   const xg=Number.isFinite(xgh)&&Number.isFinite(xga)?`xG ${xgh.toFixed(2)} — ${xga.toFixed(2)}`:'';
   const short=t=>String(t?.short_name||t?.name||'Команда').trim();
   return {home:short(m.home),away:short(m.away),homeLogo:__cw66CompactLogoHtml(m.home),awayLogo:__cw66CompactLogoHtml(m.away),score,state,xg,active};
@@ -7819,6 +7819,27 @@ main.addEventListener('scroll',__cw84QueueHeader,{passive:true});
 main.addEventListener('touchend',__cw84QueueHeader,{passive:true});
 window.addEventListener('resize',__cw84QueueHeader,{passive:true});
 document.addEventListener('visibilitychange',__cw84QueueHeader);
+
+/* v85: match-center statistics distinguish missing data from measured zero. */
+function __cw85StatNumber(v){
+ if(v==null||typeof v==='boolean'||(typeof v==='string'&&!v.trim())||!['string','number'].includes(typeof v))return null;
+ const n=Number(typeof v==='string'?v.trim().replace(/%$/,'').replace(',','.'):v);
+ return Number.isFinite(n)&&n>=0?n:null;
+}
+function __cw85StatPair(d,key){const h=d?.stats?.stats?.home,a=d?.stats?.stats?.away;return [h,a].map(o=>__cw85StatNumber(__cw20StatValue(o,key)))}
+function __cw85CompareRow(label,pair,pct=false){
+ const [h,a]=pair,known=h!=null&&a!=null,total=known?h+a:0;
+ const hp=total>0?h/total*100:0,ap=total>0?a/total*100:0;
+ return '<div class="cw85-compare"><div class="cw85-compare-label"><b>'+__cw20FmtStat(h,pct)+'</b><span>'+esc(label)+'</span><b>'+__cw20FmtStat(a,pct)+'</b></div><div class="cw85-compare-track'+(!known?' missing':'')+'" aria-hidden="true"><i style="width:'+hp.toFixed(2)+'%"></i><i style="width:'+ap.toFixed(2)+'%"></i></div></div>';
+}
+const __cw85OverviewBase=__cw212OverviewLiveHtml;
+__cw212OverviewLiveHtml=function(d){
+ const rows=[['xG','xg',false],['Владение','ball_possession',true],['Удары','total_shots',false],['В створ','shots_on_target',false]].map(([label,key,pct])=>__cw85CompareRow(label,__cw85StatPair(d,key),pct)).join('');
+ const html=__cw85OverviewBase(d);
+ return html.replace(/<div class="cw212-live-grid">[\s\S]*?<\/div><\/div>(?=<div class="cw212-best"|<div class="cw213-recent"|<\/section>)/,'<div class="cw85-comparison">'+rows+'</div>');
+};
+const __cw85TabsBase=matchTabsHtml;
+matchTabsHtml=function(){return __cw85TabsBase().replace('class="mc-tabs"','class="mc-tabs cw38-segmented"').replaceAll('class="mc-tab ','class="mc-tab cw38-segment ')};
 
 const __cw80RenderBase=render;
 render=function(...args){const result=__cw80RenderBase.apply(this,args);__cw80SyncDesign();__cw84QueueHeader();return result};
@@ -9289,6 +9310,71 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important
 }
 @media(max-width:360px){#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-nav-btn,.cwtt2-sub-btn){font-size:10px!important}}
+</style>
+
+<style id="ciao-v85-match-center">
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell{--cw85-home:#91aaff;--cw85-away:#f1bc72;min-width:0}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .mc-toolbar{height:46px!important;min-height:46px!important;padding:3px 4px!important;margin:0 0 10px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-toolbar-title{font:750 11px/1.3 var(--ds-display)!important;color:var(--ds-text)!important;letter-spacing:.045em!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-back{width:42px!important;height:42px!important;min-height:42px!important;border:1px solid var(--ds-line)!important;background:linear-gradient(145deg,#1b2846,#0d162b)!important;border-radius:13px!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .mc-hero{position:relative!important;min-height:0!important;padding:14px 12px!important;margin:0 0 10px!important;border-radius:22px!important;border:1px solid rgba(var(--cw45-rgb,49,80,255),.26)!important;background:radial-gradient(ellipse at 12% 0,rgba(var(--cw45-rgb,49,80,255),.19),transparent 52%),linear-gradient(145deg,#17223d,#0b1429)!important;box-shadow:0 10px 24px rgba(0,0,0,.2)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-hero::before,#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-hero::after{display:none!important;content:none!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-state-row{margin:0 0 12px!important;padding:0!important;min-height:0!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-status{font:800 10px/1.2 var(--ds-body)!important;letter-spacing:.055em!important;padding:6px 10px!important;border-radius:999px!important;color:#c0cce6!important;background:rgba(255,255,255,.055)!important;border:1px solid var(--ds-line)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-status.live{color:#ff8297!important;background:rgba(255,72,105,.12)!important;border-color:rgba(255,72,105,.26)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-status.live::before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#ff526f;animation:cw85-live 1.8s ease-out infinite}
+@keyframes cw85-live{0%{box-shadow:0 0 0 0 rgba(255,82,111,.5)}75%,100%{box-shadow:0 0 0 6px rgba(255,82,111,0)}}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-scoreboard{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(65px,auto) minmax(0,1fr)!important;gap:6px!important;align-items:center!important;padding:0!important;margin:0!important;min-height:0!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-team{min-width:0!important;gap:7px!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-team :is(.logo,img){width:53px!important;height:53px!important;max-width:100%!important;object-fit:contain!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-team-name{font:800 12px/1.25 var(--ds-body)!important;color:var(--ds-text)!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-score{font:800 clamp(28px,8vw,40px)/1.1 var(--ds-display)!important;letter-spacing:-.05em!important;font-variant-numeric:tabular-nums!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-minute{font:650 10px/1.25 var(--ds-body)!important;color:var(--ds-muted)!important;margin:5px 0 0!important;min-height:0!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-minute:empty{display:none!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-kickoff{margin:12px 0 0!important;padding:0!important;font:700 11px/1.4 var(--ds-body)!important;color:var(--ds-muted)!important;min-height:0!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open :is(.cw36-fresh,.cw19-freshness){display:none!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell :is(.mc-section,.cw18-match-context){padding:14px!important;border-radius:20px!important;background:linear-gradient(145deg,#141f36,#0e172c)!important;border:1px solid var(--ds-line)!important;box-shadow:none!important;clip-path:none!important;margin-bottom:10px!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .mc-section-head{padding:0!important;margin:0 0 12px!important;display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:wrap!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .mc-section-title{font:800 14px/1.3 var(--ds-display)!important;letter-spacing:-.025em!important;text-transform:none!important;color:var(--ds-text)!important;text-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-section-note{font:650 10px/1.4 var(--ds-body)!important;color:var(--ds-muted)!important;text-transform:none!important;text-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw18-context-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw18-context-team{padding:10px!important;min-width:0!important;border-radius:12px!important;background:rgba(255,255,255,.025)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw18-context-title{font:750 10px/1.3 var(--ds-body)!important;color:var(--ds-muted)!important;letter-spacing:.04em!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .mc-tabs{display:grid!important;grid-template-columns: .85fr 1.35fr 1fr 1fr .85fr!important;gap:3px!important;padding:4px!important;border-radius:15px!important;border:1px solid var(--ds-line)!important;background:#101a30!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .mc-tab{width:100%!important;min-width:0!important;padding:4px 1px!important;min-height:42px!important;border:0!important;border-radius:11px!important;font:800 10px/1.15 var(--ds-body)!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .mc-tab.active{background:linear-gradient(145deg,var(--cw45-a,#3150ff),var(--cw45-b,#0b2f88))!important;color:#fff!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open.cw66-compact-on .mc-tabs-wrap{top:68px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw66-score-strip{left:0!important;right:0!important;border:1px solid var(--ds-line)!important;background:#111b32!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw66-score-team{font-size:10px!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw85-comparison{display:grid;gap:12px;padding:2px 0 5px}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw85-compare-label{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;font:700 11px/1.3 var(--ds-body);color:var(--ds-muted);text-align:center}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw85-compare-label b{color:var(--ds-text);font-size:14px;font-variant-numeric:tabular-nums;text-align:left}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw85-compare-label b:last-child{text-align:right}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw85-compare-track{display:flex;height:5px;gap:3px;margin-top:6px;border-radius:8px;overflow:hidden;background:rgba(163,183,233,.09)}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw85-compare-track i{height:100%;border-radius:5px;min-width:0;background:var(--cw85-home)}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw85-compare-track i:last-child{background:var(--cw85-away)}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell :is(.cw20-stat-card,.cw20-stat-secondary,.cw14-form-card,.cw14-match-info,.cw20-event-list,.cw20-player-list){margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw20-stat-row{min-height:48px!important;padding:8px 0!important;background:none!important;border-bottom:1px solid var(--ds-line)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw20-stat-label{color:var(--ds-muted)!important;font-size:11px!important;text-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw20-stat-value{font:800 14px/1.3 var(--ds-body)!important;color:var(--ds-text)!important;font-variant-numeric:tabular-nums!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw20-stat-half.home i{background:var(--cw85-home)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw20-stat-half.away i{background:var(--cw85-away)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open :is(.cw20-event-card,.cw20-player-row,.cw38-h2h-row,.cw14-info-item,.mc-player){border-radius:12px!important;background:rgba(255,255,255,.035)!important;border:1px solid var(--ds-line)!important;box-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw20-event-card{padding:10px!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw20-event-card b{font:800 12px/1.3 var(--ds-body)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw20-player-row{padding:12px!important;margin-bottom:5px!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw20-player-name b{font:800 13px/1.3 var(--ds-body)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw20-player-team{color:var(--ds-muted)!important;font-size:10px!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw20-player-rating{font-size:15px!important;font-variant-numeric:tabular-nums!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw14-form-row{padding:7px 0!important;gap:6px!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw14-form-team{font-size:12px!important;min-width:0!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw14-form-pills{gap:4px!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .cw14-form-pills i{border-radius:9px!important;box-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open [data-mc="lineups"] .mc-pitch{background:repeating-linear-gradient(0deg,#133831 0 10%,#194238 10% 20%)!important;border:1px solid rgba(166,230,200,.25)!important;border-radius:17px!important;box-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-pitch-number{background:#e8f0fb!important;color:#0c1a30!important;border:2px solid rgba(255,255,255,.7)!important;box-shadow:0 3px 8px rgba(0,0,0,.28)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-pitch-name{font-size:9px!important;line-height:1.2!important}
+@media(max-width:360px){#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .mc-tab{font-size:9px!important}#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .mc-section{padding:11px!important}#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-pitch-name{font-size:8px!important}}
+@media(prefers-reduced-motion:reduce){#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-status.live::before{animation:none!important}}
 </style>
 </body>
 </html>
