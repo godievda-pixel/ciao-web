@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#091BBD">
-<meta name="ciao-build" content="ciao-web-v84-1-20261206">
+<meta name="ciao-build" content="ciao-web-v84-2-20261206">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3765,7 +3765,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     try{await __cwNotifRouteFromUrl()}catch(_e){}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
-  const __CW22_BUILD='ciao-web-v84-1-20261206';
+  const __CW22_BUILD='ciao-web-v84-2-20261206';
   const __CW22_VIEW_KEY='ciao:v22:view';
   const __CW22_VIEW_MAX_AGE=6*60*60*1000;
   const __cw22SeenIncidents=new Map();
@@ -5881,12 +5881,12 @@ function __cw38PatchHomeDashboard(){
 
 /* Serie A keeps its second navigation row. Cups/Europe go straight to their only relevant table/bracket view. */
 function __cw41TableNavHtml(comp=__cwTt2Comp,view=__cwTt2View){
-  const nav='<div class="cwtt2-nav">'+__CWTT2_COMPS.map(x=>'<button class="cwtt2-nav-btn '+(x[0]===comp?'active':'')+'" data-cwtt2-comp="'+x[0]+'">'+esc(x[1])+'</button>').join('')+'</div>';
+  const nav='<div class="cwtt2-nav cw38-segmented">'+__CWTT2_COMPS.map(x=>'<button class="cwtt2-nav-btn cw38-segment '+(x[0]===comp?'active':'')+'" data-cwtt2-comp="'+x[0]+'">'+esc(x[1])+'</button>').join('')+'</div>';
   if(comp!=='serie_a'){
     try{__cwTt2View='table'}catch(_e){}
     return nav;
   }
-  return nav+'<div class="cwtt2-subnav">'+__CWTT2_VIEWS.map(x=>'<button class="cwtt2-sub-btn '+(x[0]===view?'active':'')+'" data-cwtt2-view="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+  return nav+'<div class="cwtt2-subnav cw38-segmented">'+__CWTT2_VIEWS.map(x=>'<button class="cwtt2-sub-btn cw38-segment '+(x[0]===view?'active':'')+'" data-cwtt2-view="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
 }
 try{__cwTt2Nav=function(){return __cw41TableNavHtml(__cwTt2Comp,__cwTt2View)}}catch(_e){}
 
@@ -7784,7 +7784,7 @@ function __cw82CompetitionLogo(key){
   serie_a:{short:'SA',url:'https://scoresahead.com/_next/image?q=75&url=%2Fleagues%2Fsquare%2Flogo-sq-serie-a.png&w=750',mode:'white-symbol'},
   coppa_italia:{short:'CI',url:'https://assets.footylogos.com/previews/coppa-italia-logo-footylogos-1200.webp',mode:'white-on-light',fallback:'https://media.api-sports.io/football/leagues/137.png'},
   ucl:{short:'UCL',url:'https://media.api-sports.io/football/leagues/2.png',light:true},
-  uel:{short:'UEL',url:'https://upload.wikimedia.org/wikipedia/commons/1/1b/UEFA_Europa_League_logo_%282024_version%29.svg',light:true,fallback:'https://media.api-sports.io/football/leagues/3.png'},
+  uel:{short:'UEL',url:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/UEFA_Europa_League_logo_%282024_version%29.svg/500px-UEFA_Europa_League_logo_%282024_version%29.svg.png',light:true,fallback:'https://upload.wikimedia.org/wikipedia/commons/1/1b/UEFA_Europa_League_logo_%282024_version%29.svg'},
   uecl:{short:'UECL',url:'https://upload.wikimedia.org/wikipedia/commons/4/4b/UEFA_Conference_League_full_logo_%282024_version%29.svg',light:true,fallback:'https://media.api-sports.io/football/leagues/848.png'}
  };
  const item=Object.prototype.hasOwnProperty.call(data,key)?data[key]:null;
@@ -7801,49 +7801,25 @@ function __cw81TournamentHub(mode){
 __cwPredHubHtml=function(){return __cw81TournamentHub('pred')};
 __cwMtHubHtml=function(){return __cw81TournamentHub('matches')};
 
-/* v84.1: responsive header, scroll plus vertical touch gestures. */
-let __cw84HeaderFrame=0,__cw841LastY=0,__cw841LockUntil=0,__cw841Touch=null,__cw841Screen='';
-function __cw841Detail(){return !!(clubViewId||matchViewId||root.classList.contains('cw31-profile-open'))}
-function __cw841Y(){return Math.max(0,Number(main.scrollTop)||0)}
-function __cw841SetCompact(value){
- if(__cw841Detail())value=false;
- if(root.classList.contains('cw84-header-compact')===value)return;
- root.classList.toggle('cw84-header-compact',value);
- __cw841LockUntil=performance.now()+320;
+/* v84.2: stable scroll viewport; the overlay follows the real scroll offset. */
+let __cw84HeaderFrame=0,__cw842LastProgress=-1;
+function __cw842HeaderGeometry(y){
+ const p=Math.min(1,Math.max(0,(Number(y)||0)/62)),mix=(a,b)=>a+(b-a)*p;
+ return {p,height:mix(110,48),logoWidth:mix(64,34),logoHeight:mix(58,32),logoX:mix(0,-65),logoY:8,titleX:mix(0,17),titleY:mix(75,15),titleSize:mix(24,15)}
 }
 function __cw84SyncHeader(){
  if(!main||!root)return;
- const y=__cw841Y(),prev=__cw841LastY,screen=__cw841Detail()?'detail':String(tab||'');
- __cw841LastY=y;
- if(screen!==__cw841Screen){__cw841Screen=screen;__cw841SetCompact(screen!=='detail'&&y>=16);return}
- if(screen==='detail'){__cw841SetCompact(false);return}
- if(performance.now()<__cw841LockUntil)return;
- const compact=root.classList.contains('cw84-header-compact');
- if(!compact&&y>=16)__cw841SetCompact(true);
- else if(compact&&y<=2&&prev>2&&!__cw841Touch)__cw841SetCompact(false);
+ const detail=!!(clubViewId||matchViewId||root.classList.contains('cw31-profile-open'));
+ const g=__cw842HeaderGeometry(detail?0:main.scrollTop);
+ if(g.p===__cw842LastProgress)return;__cw842LastProgress=g.p;
+ for(const [k,v] of Object.entries({h:g.height,lw:g.logoWidth,lh:g.logoHeight,lx:g.logoX,ly:g.logoY,tx:g.titleX,ty:g.titleY,fs:g.titleSize}))root.style.setProperty('--cw842-'+k,v.toFixed(2)+'px');
 }
 function __cw84QueueHeader(){if(__cw84HeaderFrame)return;__cw84HeaderFrame=requestAnimationFrame(()=>{__cw84HeaderFrame=0;__cw84SyncHeader()})}
 main.addEventListener('scroll',__cw84QueueHeader,{passive:true});
-main.addEventListener('touchstart',e=>{
- if(__cw841Detail()||e.touches.length!==1){__cw841Touch=null;return}
- const t=e.touches[0];__cw841Touch={x:t.clientX,y:t.clientY,handled:false}
-},{passive:true});
-main.addEventListener('touchmove',e=>{
- const a=__cw841Touch,t=e.touches[0];if(!a||!t||a.handled||__cw841Detail()||e.touches.length!==1)return;
- const dy=a.y-t.clientY,dx=t.clientX-a.x;
- if(Math.abs(dx)>Math.abs(dy)*1.2&&Math.abs(dx)>14){a.handled=true;return}
- if(Math.abs(dy)<18||Math.abs(dy)<Math.abs(dx)*1.25)return;
- if(dy>0&&main.scrollHeight>main.clientHeight+3){__cw841SetCompact(true);a.handled=true}
- else if(dy<0&&__cw841Y()<=8){__cw841SetCompact(false);a.handled=true}
-},{passive:true});
-function __cw841EndTouch(){__cw841Touch=null;__cw84QueueHeader()}
-main.addEventListener('touchend',__cw841EndTouch,{passive:true});
-main.addEventListener('touchcancel',__cw841EndTouch,{passive:true});
-main.addEventListener('wheel',e=>{
- if(__cw841Detail()||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
- if(e.deltaY>0&&main.scrollHeight>main.clientHeight+3)__cw841SetCompact(true);
- else if(e.deltaY<0&&__cw841Y()<=8)__cw841SetCompact(false);
-},{passive:true});
+main.addEventListener('touchend',__cw84QueueHeader,{passive:true});
+window.addEventListener('resize',__cw84QueueHeader,{passive:true});
+document.addEventListener('visibilitychange',__cw84QueueHeader);
+
 const __cw80RenderBase=render;
 render=function(...args){const result=__cw80RenderBase.apply(this,args);__cw80SyncDesign();__cw84QueueHeader();return result};
 root.addEventListener('click',e=>{if(e.target.closest?.('.nav button[data-tab]'))__cw84QueueHeader()});
@@ -9251,34 +9227,27 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 }
 </style>
 
-<style id="ciao-v84-collapsing-header">
-/* Only top-level screens: club and match-center keep their existing dedicated toolbars. */
+<style id="ciao-v842-collapsing-header">
+/* The header overlays a fixed-height scroll viewport, not a resizable flex item. */
+#ciao-miniapp-root[data-cw-design="80"] .app{position:relative!important}
 #ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) .header{
- flex:0 0 auto!important;position:relative!important;height:110px!important;min-height:0!important;
+ position:absolute!important;inset:0 0 auto!important;height:var(--cw842-h,110px)!important;min-height:0!important;
  padding:0!important;overflow:hidden!important;z-index:20!important;
- background:linear-gradient(180deg,#070e23 0%,rgba(9,17,40,.98) 100%)!important;
- transition:height .25s cubic-bezier(.22,.7,.25,1),box-shadow .25s ease!important;
+ background:linear-gradient(180deg,#070e23 0%,#091128 100%)!important;transition:none!important;
 }
-#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) .header .brand{
- position:absolute!important;inset:0!important;display:block!important;gap:0!important;
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) #ciao-main{
+ margin-top:48px!important;padding-top:68px!important;overflow-anchor:none!important;
 }
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) .header .brand{position:absolute!important;inset:0!important;display:block!important;gap:0!important}
 #ciao-miniapp-root[data-cw-design="80"] .header .brand-logo{
- position:absolute!important;left:50%!important;top:8px!important;width:64px!important;height:58px!important;
- transform:translateX(-50%)!important;transition:width .25s ease,height .25s ease,left .25s ease,top .25s ease!important;
+ position:absolute!important;left:calc(50% + var(--cw842-lx,0px))!important;top:var(--cw842-ly,8px)!important;width:var(--cw842-lw,64px)!important;height:var(--cw842-lh,58px)!important;transform:translateX(-50%)!important;transition:none!important
 }
-#ciao-miniapp-root[data-cw-design="80"] .header .brand>div{
- position:absolute!important;left:50%!important;top:75px!important;transform:translateX(-50%)!important;
- white-space:nowrap!important;transition:left .25s ease,top .25s ease!important;
-}
-#ciao-miniapp-root[data-cw-design="80"] .header .brand h1{font:800 24px/1.1 'Unbounded',Manrope,sans-serif!important;letter-spacing:-.045em!important;transition:font-size .25s ease!important}
+#ciao-miniapp-root[data-cw-design="80"] .header .brand>div{position:absolute!important;left:calc(50% + var(--cw842-tx,0px))!important;top:var(--cw842-ty,75px)!important;transform:translateX(-50%)!important;white-space:nowrap!important;transition:none!important}
+#ciao-miniapp-root[data-cw-design="80"] .header .brand h1{font:800 var(--cw842-fs,24px)/1.1 'Unbounded',Manrope,sans-serif!important;letter-spacing:-.045em!important;transition:none!important}
 #ciao-miniapp-root[data-cw-design="80"] .header .brand small{display:none!important}
-#ciao-miniapp-root[data-cw-design="80"].cw84-header-compact:not(.match-center-open):not(.club-profile-open) .header{height:48px!important;box-shadow:0 5px 16px rgba(0,0,0,.2)!important}
-#ciao-miniapp-root[data-cw-design="80"].cw84-header-compact .header .brand-logo{left:calc(50% - 65px)!important;top:8px!important;width:34px!important;height:32px!important}
-#ciao-miniapp-root[data-cw-design="80"].cw84-header-compact .header .brand>div{left:calc(50% + 17px)!important;top:15px!important}
-#ciao-miniapp-root[data-cw-design="80"].cw84-header-compact .header .brand h1{font-size:15px!important}
 #ciao-miniapp-root[data-cw-design="80"] .cw81-tournament-mark .cw84-logo--white-symbol img{filter:none!important;mix-blend-mode:screen;object-fit:contain!important}
 #ciao-miniapp-root[data-cw-design="80"] .cw81-tournament-mark .cw84-logo--white-on-light img{filter:grayscale(1) invert(1) brightness(5) contrast(1.6)!important;mix-blend-mode:screen;object-fit:contain!important}
-@media(prefers-reduced-motion:reduce){#ciao-miniapp-root[data-cw-design="80"] .header,#ciao-miniapp-root[data-cw-design="80"] .header .brand-logo,#ciao-miniapp-root[data-cw-design="80"] .header .brand>div,#ciao-miniapp-root[data-cw-design="80"] .header .brand h1{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) .header{height:48px!important}#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) #ciao-main{padding-top:6px!important}#ciao-miniapp-root[data-cw-design="80"] .header .brand-logo{left:calc(50% - 65px)!important;width:34px!important;height:32px!important;top:8px!important}#ciao-miniapp-root[data-cw-design="80"] .header .brand>div{left:calc(50% + 17px)!important;top:15px!important}#ciao-miniapp-root[data-cw-design="80"] .header .brand h1{font-size:15px!important}}
 </style>
 
 <style id="ciao-v841-scroll-and-club-live">
@@ -9297,6 +9266,29 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 #ciao-miniapp-root[data-cw-design="80"] #ciao-main{overflow-y:auto!important;overflow-anchor:none!important}
 #ciao-miniapp-root[data-cw-design="80"] .header{will-change:height}
 @media(max-width:360px){#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-shell .cw77-club-live{padding:11px 10px!important;gap:8px!important}#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw77-club-live>strong{font-size:9px!important}}
+</style>
+
+<style id="ciao-v842-table-controls">
+/* Base classes must suffice even when cached HTML is restored without decoration. */
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-nav,.cwtt2-subnav){
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;
+ width:100%!important;max-width:100%!important;box-sizing:border-box!important;gap:4px!important;
+ padding:4px!important;margin:0 0 8px!important;border:1px solid rgba(145,160,214,.26)!important;
+ border-radius:15px!important;background:#07112a!important;box-shadow:none!important;overflow:hidden!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-subnav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen:not([data-cwtt2-theme="serie-a"]) .cwtt2-subnav{display:none!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-nav-btn,.cwtt2-sub-btn){
+ appearance:none!important;display:grid!important;place-items:center!important;min-width:0!important;width:100%!important;
+ min-height:40px!important;padding:5px 2px!important;margin:0!important;border:0!important;border-radius:11px!important;
+ background:transparent!important;box-shadow:none!important;color:#9daaca!important;font:800 11px/1.2 Manrope,sans-serif!important;
+ white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;text-align:center!important
+}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-nav-btn,.cwtt2-sub-btn).active{
+ color:#fff!important;background:linear-gradient(135deg,var(--cwtt2-a,#3150ff),var(--cwtt2-b,#0b2f88))!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important
+}
+@media(max-width:360px){#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-nav-btn,.cwtt2-sub-btn){font-size:10px!important}}
 </style>
 </body>
 </html>
