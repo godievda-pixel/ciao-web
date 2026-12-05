@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#091BBD">
-<meta name="ciao-build" content="ciao-web-v83-20261206">
+<meta name="ciao-build" content="ciao-web-v84-20261206">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3765,7 +3765,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     try{await __cwNotifRouteFromUrl()}catch(_e){}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
-  const __CW22_BUILD='ciao-web-v83-20261206';
+  const __CW22_BUILD='ciao-web-v84-20261206';
   const __CW22_VIEW_KEY='ciao:v22:view';
   const __CW22_VIEW_MAX_AGE=6*60*60*1000;
   const __cw22SeenIncidents=new Map();
@@ -7781,15 +7781,15 @@ function __cw802Season(r){
 /* v82 — competition emblems, with a readable fallback in restricted WebViews. */
 function __cw82CompetitionLogo(key){
  const data={
-  serie_a:{short:'SA',url:'https://upload.wikimedia.org/wikipedia/commons/a/aa/Serie_A.svg'},
-  coppa_italia:{short:'CI',url:'https://media.api-sports.io/football/leagues/137.png'},
+  serie_a:{short:'SA',url:'https://scoresahead.com/_next/image?q=75&url=%2Fleagues%2Fsquare%2Flogo-sq-serie-a.png&w=750',mode:'white-symbol'},
+  coppa_italia:{short:'CI',url:'https://assets.footylogos.com/previews/coppa-italia-logo-footylogos-1200.webp',mode:'white-on-light',fallback:'https://media.api-sports.io/football/leagues/137.png'},
   ucl:{short:'UCL',url:'https://media.api-sports.io/football/leagues/2.png',light:true},
   uel:{short:'UEL',url:'https://upload.wikimedia.org/wikipedia/commons/1/1b/UEFA_Europa_League_logo_%282024_version%29.svg',light:true,fallback:'https://media.api-sports.io/football/leagues/3.png'},
   uecl:{short:'UECL',url:'https://upload.wikimedia.org/wikipedia/commons/4/4b/UEFA_Conference_League_full_logo_%282024_version%29.svg',light:true,fallback:'https://media.api-sports.io/football/leagues/848.png'}
  };
  const item=Object.prototype.hasOwnProperty.call(data,key)?data[key]:null;
  if(!item)return '';
- return '<span class="cw82-logo'+(item.light?' cw82-logo--light':'')+'" aria-hidden="true"><img src="'+item.url+'" alt="" width="58" height="58" decoding="async" referrerpolicy="no-referrer" '+(item.fallback?'data-fallback="'+item.fallback+'" ':'')+'onerror="if(this.dataset.fallback){var u=this.dataset.fallback;delete this.dataset.fallback;this.src=u}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="cw82-logo-fallback" hidden>'+item.short+'</span></span>';
+ return '<span class="cw82-logo'+(item.light?' cw82-logo--light':'')+(item.mode?' cw84-logo--'+item.mode:'')+'" aria-hidden="true"><img src="'+item.url+'" alt="" width="58" height="58" decoding="async" referrerpolicy="no-referrer" '+(item.fallback?'data-fallback="'+item.fallback+'" ':'')+'onerror="if(this.dataset.fallback){var u=this.dataset.fallback;delete this.dataset.fallback;this.src=u}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="cw82-logo-fallback" hidden>'+item.short+'</span></span>';
 }
 
 function __cw81TournamentHub(mode){
@@ -7801,8 +7801,20 @@ function __cw81TournamentHub(mode){
 __cwPredHubHtml=function(){return __cw81TournamentHub('pred')};
 __cwMtHubHtml=function(){return __cw81TournamentHub('matches')};
 
+/* v84: single passive scroll observer; hysteresis avoids toggling during header resize. */
+let __cw84HeaderFrame=0;
+function __cw84SyncHeader(){
+ if(!main||!root)return;
+ const detail=!!(clubViewId||matchViewId),y=Math.max(0,Number(main.scrollTop)||0),compact=root.classList.contains('cw84-header-compact');
+ if(detail||y<=8){if(compact)root.classList.remove('cw84-header-compact')}
+ else if(y>=48&&!compact)root.classList.add('cw84-header-compact');
+}
+function __cw84QueueHeader(){if(__cw84HeaderFrame)return;__cw84HeaderFrame=requestAnimationFrame(()=>{__cw84HeaderFrame=0;__cw84SyncHeader()})}
+main.addEventListener('scroll',__cw84QueueHeader,{passive:true});
 const __cw80RenderBase=render;
-render=function(...args){const result=__cw80RenderBase.apply(this,args);__cw80SyncDesign();return result};
+render=function(...args){const result=__cw80RenderBase.apply(this,args);__cw80SyncDesign();__cw84QueueHeader();return result};
+root.addEventListener('click',e=>{if(e.target.closest?.('.nav button[data-tab]'))__cw84QueueHeader()});
+__cw84QueueHeader();
 root.addEventListener('click',e=>{if(e.target.closest?.('.nav button[data-tab]'))requestAnimationFrame(__cw80SyncDesign)});
 __cw80SyncDesign();
 
@@ -9204,6 +9216,36 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
  #ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw83-leaders[data-view="ga"]{--cw83-player-cols:20px minmax(0,1fr) 29px 29px 30px}
  #ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw83-leaders[data-view="ga"] .cwtt2-player b{font-size:12px!important}
 }
+</style>
+
+<style id="ciao-v84-collapsing-header">
+/* Only top-level screens: club and match-center keep their existing dedicated toolbars. */
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) .header{
+ flex:0 0 auto!important;position:relative!important;height:110px!important;min-height:0!important;
+ padding:0!important;overflow:hidden!important;z-index:20!important;
+ background:linear-gradient(180deg,#070e23 0%,rgba(9,17,40,.98) 100%)!important;
+ transition:height .25s cubic-bezier(.22,.7,.25,1),box-shadow .25s ease!important;
+}
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) .header .brand{
+ position:absolute!important;inset:0!important;display:block!important;gap:0!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] .header .brand-logo{
+ position:absolute!important;left:50%!important;top:8px!important;width:64px!important;height:58px!important;
+ transform:translateX(-50%)!important;transition:width .25s ease,height .25s ease,left .25s ease,top .25s ease!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] .header .brand>div{
+ position:absolute!important;left:50%!important;top:75px!important;transform:translateX(-50%)!important;
+ white-space:nowrap!important;transition:left .25s ease,top .25s ease!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] .header .brand h1{font:800 24px/1.1 'Unbounded',Manrope,sans-serif!important;letter-spacing:-.045em!important;transition:font-size .25s ease!important}
+#ciao-miniapp-root[data-cw-design="80"] .header .brand small{display:none!important}
+#ciao-miniapp-root[data-cw-design="80"].cw84-header-compact:not(.match-center-open):not(.club-profile-open) .header{height:48px!important;box-shadow:0 5px 16px rgba(0,0,0,.2)!important}
+#ciao-miniapp-root[data-cw-design="80"].cw84-header-compact .header .brand-logo{left:calc(50% - 65px)!important;top:8px!important;width:34px!important;height:32px!important}
+#ciao-miniapp-root[data-cw-design="80"].cw84-header-compact .header .brand>div{left:calc(50% + 17px)!important;top:15px!important}
+#ciao-miniapp-root[data-cw-design="80"].cw84-header-compact .header .brand h1{font-size:15px!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw81-tournament-mark .cw84-logo--white-symbol img{filter:none!important;mix-blend-mode:screen;object-fit:contain!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw81-tournament-mark .cw84-logo--white-on-light img{filter:grayscale(1) invert(1) brightness(5) contrast(1.6)!important;mix-blend-mode:screen;object-fit:contain!important}
+@media(prefers-reduced-motion:reduce){#ciao-miniapp-root[data-cw-design="80"] .header,#ciao-miniapp-root[data-cw-design="80"] .header .brand-logo,#ciao-miniapp-root[data-cw-design="80"] .header .brand>div,#ciao-miniapp-root[data-cw-design="80"] .header .brand h1{transition:none!important}}
 </style>
 </body>
 </html>
