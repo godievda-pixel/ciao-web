@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#091BBD">
-<meta name="ciao-build" content="ciao-web-v85-2-20261206">
+<meta name="ciao-build" content="ciao-web-v85-3-20261206">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3765,7 +3765,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     try{await __cwNotifRouteFromUrl()}catch(_e){}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
-  const __CW22_BUILD='ciao-web-v85-2-20261206';
+  const __CW22_BUILD='ciao-web-v85-3-20261206';
   const __CW22_VIEW_KEY='ciao:v22:view';
   const __CW22_VIEW_MAX_AGE=6*60*60*1000;
   const __cw22SeenIncidents=new Map();
@@ -7757,7 +7757,18 @@ loadClubSections=async function(sections){
   __cw79ClubFlights.set(key,job);await job
 };
 const __cw79ClubPageBase=__cw62ClubPageHtml;
-__cw62ClubPageHtml=function(d){const html=__cw79ClubPageBase(d),missing=__cw62ClubSectionsForScope(clubViewScope).filter(k=>k!=='matches'&&!__cw16Loaded(k,d));return html+(missing.length&&!__cw16ClubSectionLoading?'<div class="cw79-club-retry"><span>Часть данных клуба ещё не загружена</span><button type="button" data-cw79-club-retry>Повторить</button></div>':'')};
+__cw62ClubPageHtml=function(d){
+ const html=__cw79ClubPageBase(d);
+ if(__cw16ClubSectionLoading||__cw16ClubLoading)return html;
+ const box=document.createElement('div');box.innerHTML=html;
+ box.querySelectorAll('.cw62-club-block-skeleton').forEach(el=>el.remove());
+ const page=box.querySelector('.cw62-club-page');
+ if(page&&!page.children.length){
+   const hasError=Object.values(d?.errors||{}).some(Boolean);
+   page.innerHTML='<div class="cw85-club-empty">'+(hasError?'<button type="button" data-cw79-club-retry>Повторить загрузку</button>':'Данные по выбранному турниру пока недоступны')+'</div>';
+ }
+ return box.innerHTML;
+};
 root.addEventListener('click',e=>{if(e.target.closest?.('[data-cw79-club-retry]'))loadClubSections(__cw62ClubSectionsForScope(clubViewScope))});
 
 
@@ -9429,6 +9440,11 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 }
 #ciao-miniapp-root[data-cw-design="80"] .cw211-favorite-panel .cw211-profile-btn:active{transform:scale(.97)!important;filter:brightness(1.13)}
 @media(max-width:340px){#ciao-miniapp-root[data-cw-design="80"] .cw211-favorite-panel .cw211-profile-btn{font-size:9px!important;padding:7px 8px!important;gap:4px!important}}
+</style>
+<style id="ciao-v853-club-clean-loading">
+#ciao-miniapp-root .cw79-club-retry{display:none!important}
+#ciao-miniapp-root .cw85-club-empty{padding:18px 12px;text-align:center;color:var(--ds-muted,#a7b4d0);font:700 12px/1.5 Manrope,sans-serif}
+#ciao-miniapp-root .cw85-club-empty button{padding:10px 15px;border:1px solid var(--ds-line);border-radius:12px;background:var(--ds-surface);color:var(--ds-text);font:800 12px Manrope,sans-serif;cursor:pointer}
 </style>
 </body>
 </html>
