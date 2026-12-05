@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#091BBD">
-<meta name="ciao-build" content="ciao-web-v82-1-20261206">
+<meta name="ciao-build" content="ciao-web-v82-2-20261206">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3765,7 +3765,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     try{await __cwNotifRouteFromUrl()}catch(_e){}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
-  const __CW22_BUILD='ciao-web-v82-1-20261206';
+  const __CW22_BUILD='ciao-web-v82-2-20261206';
   const __CW22_VIEW_KEY='ciao:v22:view';
   const __CW22_VIEW_MAX_AGE=6*60*60*1000;
   const __cw22SeenIncidents=new Map();
@@ -7780,18 +7780,23 @@ function __cw802Season(r){
 
 /* v82 — competition emblems, with a readable fallback in restricted WebViews. */
 function __cw82CompetitionLogo(key){
- const ids={serie_a:135,coppa_italia:137,ucl:2,uel:3,uecl:848};
- const short={serie_a:'ITA',coppa_italia:'CI',ucl:'UCL',uel:'UEL',uecl:'UECL'};
- if(!Object.prototype.hasOwnProperty.call(ids,key))return '';
- return '<span class="cw82-logo" aria-hidden="true"><img src="https://media.api-sports.io/football/leagues/'+ids[key]+'.png" alt="" width="44" height="44" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="cw82-logo-fallback" hidden>'+short[key]+'</span></span>';
+ const data={
+  serie_a:{short:'SA',url:'https://upload.wikimedia.org/wikipedia/commons/a/aa/Serie_A.svg'},
+  coppa_italia:{short:'CI',url:'https://media.api-sports.io/football/leagues/137.png'},
+  ucl:{short:'UCL',url:'https://media.api-sports.io/football/leagues/2.png',light:true},
+  uel:{short:'UEL',url:'https://upload.wikimedia.org/wikipedia/commons/1/1b/UEFA_Europa_League_logo_%282024_version%29.svg',light:true,fallback:'https://media.api-sports.io/football/leagues/3.png'},
+  uecl:{short:'UECL',url:'https://upload.wikimedia.org/wikipedia/commons/4/4b/UEFA_Conference_League_full_logo_%282024_version%29.svg',light:true,fallback:'https://media.api-sports.io/football/leagues/848.png'}
+ };
+ const item=Object.prototype.hasOwnProperty.call(data,key)?data[key]:null;
+ if(!item)return '';
+ return '<span class="cw82-logo'+(item.light?' cw82-logo--light':'')+'" aria-hidden="true"><img src="'+item.url+'" alt="" width="58" height="58" decoding="async" referrerpolicy="no-referrer" '+(item.fallback?'data-fallback="'+item.fallback+'" ':'')+'onerror="if(this.dataset.fallback){var u=this.dataset.fallback;delete this.dataset.fallback;this.src=u}else{this.hidden=true;this.nextElementSibling.hidden=false}"><span class="cw82-logo-fallback" hidden>'+item.short+'</span></span>';
 }
 
 function __cw81TournamentHub(mode){
  const pred=mode==='pred',items=Object.values(__CWPRED_COMPETITIONS);
  const marks={'serie-a':'ITA',coppa:'COPPA',champions:'UCL',europa:'UEL',conference:'UECL'};
- const subtitle={'serie-a':'Чемпионат Италии',coppa:'Национальный кубок',champions:'Главный еврокубок',europa:'Европейский турнир',conference:'Европейский турнир'};
  const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
- return '<section class="cwpred-hub cw81-hub '+(pred?'':'cwmt-hub-parity')+'"><div class="cw81-screen-head cw811-clean-title"><h2>'+(pred?'Прогнозы':'Матчи')+'</h2></div><div class="cwpred-grid cw81-tournament-list">'+items.map(item=>'<button type="button" class="cwpred-tournament-card cw81-tournament '+(item.wide?'cwpred-tournament-card--wide':'')+'" '+(pred?'data-cwpred-competition':'data-cwmt-competition')+'="'+esc(item.key)+'" data-cwpred-theme="'+esc(item.theme)+'"><div class="cw81-tournament-mark" aria-hidden="true">'+(__cw82CompetitionLogo(item.key)||esc(marks[item.theme]||'CIAO'))+'</div><div class="cw81-tournament-copy"><span>'+esc(item.title)+'</span><small>'+esc(subtitle[item.theme]||'Сезон 2026/27')+'</small></div><i aria-hidden="true">'+arrow+'</i></button>').join('')+'</div>'+(pred?'<div class="cwpred-rules-note cw81-rules"><b>5 / 3 / 2 / 0</b><span>Очки за прогноз · дедлайн за 15 минут до матча</span></div>':'')+'</section>';
+ return '<section class="cwpred-hub cw81-hub '+(pred?'':'cwmt-hub-parity')+'"><div class="cw81-screen-head cw811-clean-title"><h2>'+(pred?'Прогнозы':'Матчи')+'</h2></div><div class="cwpred-grid cw81-tournament-list">'+items.map(item=>'<button type="button" class="cwpred-tournament-card cw81-tournament '+(item.wide?'cwpred-tournament-card--wide':'')+'" '+(pred?'data-cwpred-competition':'data-cwmt-competition')+'="'+esc(item.key)+'" data-cwpred-theme="'+esc(item.theme)+'"><div class="cw81-tournament-mark" aria-hidden="true">'+(__cw82CompetitionLogo(item.key)||esc(marks[item.theme]||'CIAO'))+'</div><div class="cw81-tournament-copy"><span>'+esc(item.title)+'</span></div><i aria-hidden="true">'+arrow+'</i></button>').join('')+'</div>'+(pred?'<div class="cwpred-rules-note cw81-rules"><b>5 / 3 / 2 / 0</b><span>Очки за прогноз · дедлайн за 15 минут до матча</span></div>':'')+'</section>';
 }
 __cwPredHubHtml=function(){return __cw81TournamentHub('pred')};
 __cwMtHubHtml=function(){return __cw81TournamentHub('matches')};
@@ -9145,12 +9150,17 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 #ciao-miniapp-root .cw82-logo img{display:block;width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%;filter:drop-shadow(0 3px 8px rgba(0,0,0,.26))}
 #ciao-miniapp-root .cw82-logo [hidden]{display:none!important}
 #ciao-miniapp-root .cw82-logo-fallback{font:800 12px/1 Manrope,sans-serif;color:#eef3ff;letter-spacing:-.03em}
-#ciao-miniapp-root .cw81-tournament[data-cwpred-theme="champions"] .cw82-logo img{filter:brightness(0) invert(1) drop-shadow(0 3px 8px rgba(0,0,0,.24))}
+#ciao-miniapp-root .cw82-logo--light img{filter:brightness(0) invert(1) drop-shadow(0 3px 8px rgba(0,0,0,.24))}
 #ciao-miniapp-root[data-cw-design="80"] .cw81-tournament{gap:15px!important}
 #ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw19-freshness,#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw802-club-kicker{display:none!important}
 #ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-club-hero::after{display:none!important;content:none!important}
 #ciao-miniapp-root[data-cw-design="80"] .cw30-rating-head{align-items:center!important}
 @media(max-width:360px){#ciao-miniapp-root[data-cw-design="80"] .cw81-tournament-mark{width:46px;height:46px;flex-basis:46px}#ciao-miniapp-root[data-cw-design="80"] .cw81-tournament{gap:11px!important}}
+</style>
+<style id="ciao-v822-hub-clean">
+#ciao-miniapp-root[data-cw-design="80"] .cw81-tournament-copy{display:flex!important;align-items:flex-start!important;justify-content:center!important;gap:0!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw81-tournament-copy span{line-height:1.35!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw81-tournament.cwpred-tournament-card--wide{min-height:88px!important}
 </style>
 
 </body>
