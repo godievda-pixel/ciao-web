@@ -6736,7 +6736,7 @@ function __cw70ApplyClubRootTheme(team){
   try{if(typeof __cw41ApplyAccent==='function')__cw41ApplyAccent(root,team)}catch(_e){}
   root.setAttribute('data-cw70-club-theme',String(team?.id??clubViewId??''));
   root.style.setProperty('background',`radial-gradient(circle at 92% -4%,${a.soft},transparent 38%),radial-gradient(circle at -8% 34%,${b.soft},transparent 34%),linear-gradient(180deg,#080d1b 0%,#050a17 48%,#030711 100%)`,'important');
-  root.style.setProperty('background-attachment','fixed','important');
+  root.style.setProperty('background-attachment','scroll','important');
   return true;
 }
 function __cw70ClearClubRootTheme(){
@@ -9390,28 +9390,36 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 </style>
 
 <style id="ciao-v852-match-viewport-and-club-cta">
-/* Match center owns a single scroll viewport, including the bottom safe area.
-   Avoid fixed backgrounds in iOS WebKit and the competing 100dvh minimum. */
-#ciao-miniapp-root[data-cw-design="80"].match-center-open{
- /* v85.4: let the WebView itself size the fixed container; no cached Telegram height. */
+/* v85.5: both detail screens use a single full-size scroll viewport.
+   Remove the hidden navigation from layout and avoid iOS fixed-background compositing. */
+#ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.club-profile-open){
+ /* Let the WebView itself size the fixed container; no cached Telegram height. */
  position:fixed!important;inset:0!important;height:auto!important;min-height:0!important;max-height:none!important;
  padding:0!important;overflow:hidden!important;background-attachment:scroll!important;
 }
-#ciao-miniapp-root[data-cw-design="80"].match-center-open .app{
+#ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.club-profile-open) .app{
  position:absolute!important;inset:0!important;height:auto!important;min-height:0!important;max-height:none!important;
  padding:0!important;margin:0 auto!important;overflow:hidden!important;background:transparent!important;
 }
-#ciao-miniapp-root[data-cw-design="80"].match-center-open #ciao-main{
+#ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.club-profile-open) #ciao-main{
  position:absolute!important;inset:0!important;flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;
  margin:0!important;padding-top:10px!important;
  padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--ciao-safe-bottom,0px)))!important;
  scroll-padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--ciao-safe-bottom,0px)))!important;
  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:none!important;
+ -webkit-overflow-scrolling:auto!important;touch-action:pan-y!important;
  background:transparent!important;background-image:none!important;
 }
-#ciao-miniapp-root[data-cw-design="80"].match-center-open > .nav,
-#ciao-miniapp-root[data-cw-design="80"].match-center-open .app > .header{
- display:none!important;visibility:hidden!important;pointer-events:none!important;
+#ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.club-profile-open) > .nav,
+#ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.club-profile-open) .app > .header{
+ display:none!important;visibility:hidden!important;pointer-events:none!important;transform:none!important;transition:none!important;
+}
+#ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.club-profile-open)::after{display:none!important;content:none!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-shell{
+ min-height:0!important;padding-bottom:0!important;
+}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-toolbar{
+ top:6px!important;margin:0 0 10px!important;padding:3px 4px!important;min-height:48px!important;
 }
 #ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell,
 #ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-tab-content{
