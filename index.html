@@ -6671,7 +6671,7 @@ function __cw69ApplyRootTheme(d=matchData){
   root.setAttribute('data-cw69-mc-theme',key);
   root.style.setProperty('--cw45-rgb',t.rgb);root.style.setProperty('--cw45-a',t.a);root.style.setProperty('--cw45-b',t.b);
   root.style.setProperty('background',`radial-gradient(circle at 100% 2%,rgba(${t.rgb},.20),transparent 39%),radial-gradient(circle at 0 42%,rgba(${t.rgb},.08),transparent 34%),linear-gradient(180deg,${t.a}18,#040a18 64%)`,'important');
-  root.style.setProperty('background-attachment','fixed','important');
+  root.style.setProperty('background-attachment','scroll','important');
   return key;
 }
 function __cw69ClearRootTheme(){try{root?.removeAttribute?.('data-cw69-mc-theme');root?.style?.removeProperty('--cw45-rgb');root?.style?.removeProperty('--cw45-a');root?.style?.removeProperty('--cw45-b');root?.style?.removeProperty('background');root?.style?.removeProperty('background-attachment')}catch(_e){}}
@@ -9393,19 +9393,25 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 /* Match center owns a single scroll viewport, including the bottom safe area.
    Avoid fixed backgrounds in iOS WebKit and the competing 100dvh minimum. */
 #ciao-miniapp-root[data-cw-design="80"].match-center-open{
- height:var(--ciao-vh,100dvh)!important;min-height:0!important;max-height:var(--ciao-vh,100dvh)!important;
+ /* v85.4: let the WebView itself size the fixed container; no cached Telegram height. */
+ position:fixed!important;inset:0!important;height:auto!important;min-height:0!important;max-height:none!important;
  padding:0!important;overflow:hidden!important;background-attachment:scroll!important;
 }
 #ciao-miniapp-root[data-cw-design="80"].match-center-open .app{
- height:100%!important;min-height:0!important;max-height:100%!important;
- padding:0!important;margin-bottom:0!important;overflow:hidden!important;background:transparent!important;
+ position:absolute!important;inset:0!important;height:auto!important;min-height:0!important;max-height:none!important;
+ padding:0!important;margin:0 auto!important;overflow:hidden!important;background:transparent!important;
 }
 #ciao-miniapp-root[data-cw-design="80"].match-center-open #ciao-main{
- flex:1 1 0%!important;height:auto!important;min-height:0!important;max-height:100%!important;
+ position:absolute!important;inset:0!important;flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;
  margin:0!important;padding-top:10px!important;
- padding-bottom:calc(16px + var(--ciao-safe-bottom,0px))!important;
+ padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--ciao-safe-bottom,0px)))!important;
+ scroll-padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--ciao-safe-bottom,0px)))!important;
  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:none!important;
  background:transparent!important;background-image:none!important;
+}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open > .nav,
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .app > .header{
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
 #ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell,
 #ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-tab-content{
