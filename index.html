@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#091BBD">
-<meta name="ciao-build" content="ciao-web-v22-5-20260830">
+<meta name="ciao-build" content="ciao-web-v78-20261205">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3765,7 +3765,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     try{await __cwNotifRouteFromUrl()}catch(_e){}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
-  const __CW22_BUILD='ciao-web-v22-5-20260830';
+  const __CW22_BUILD='ciao-web-v78-20261205';
   const __CW22_VIEW_KEY='ciao:v22:view';
   const __CW22_VIEW_MAX_AGE=6*60*60*1000;
   const __cw22SeenIncidents=new Map();
@@ -5299,8 +5299,9 @@ function __cwPerfJsonPost(url,body){
 }
 
 /* Fast warm-start: cached state is visual-only until the immediate revalidation succeeds. */
-function __cwPerfReadWarmState(){let raw='';try{raw=sessionStorage.getItem(__CW_PERF_STATE_KEY)||''}catch(_e){}if(!raw)try{raw=localStorage.getItem(__CW_PERF_STATE_KEY)||''}catch(_e){}try{const x=JSON.parse(raw||'null');if(!x||!x.state||Date.now()-Number(x.at||0)>__CW_PERF_WARM_STATE_MS)return null;return x.state}catch(_e){return null}}
-function __cwPerfWriteWarmState(state){const raw=JSON.stringify({at:Date.now(),state});try{sessionStorage.setItem(__CW_PERF_STATE_KEY,raw)}catch(_e){}try{localStorage.setItem(__CW_PERF_STATE_KEY,raw)}catch(_e){}}
+function __cw78AccountKey(base){try{const u=JSON.parse(new URLSearchParams(initData).get('user')||'null');const id=String(u?.id||'');return /^\d+$/.test(id)?base+':'+id:null}catch(_e){return null}}
+function __cwPerfReadWarmState(){try{const key=__cw78AccountKey(__CW_PERF_STATE_KEY);if(!key)return null;const x=JSON.parse(sessionStorage.getItem(key)||'null');if(!x?.state||Date.now()-Number(x.at||0)>__CW_PERF_WARM_STATE_MS)return null;return x.state}catch(_e){return null}}
+function __cwPerfWriteWarmState(state){try{const key=__cw78AccountKey(__CW_PERF_STATE_KEY);if(!key||!state)return;const now=Date.now();sessionStorage.setItem(key,JSON.stringify({at:now,state}));sessionStorage.removeItem(__CW_PERF_STATE_KEY);localStorage.removeItem(__CW_PERF_STATE_KEY)}catch(_e){}}
 load=async function(round,quiet=false){
   const boot=!S&&(round==null||round===''),warm=boot?__cwPerfReadWarmState():null;
   if(warm){S=warm;selectedRound=S?.selected_round??null;draft.clear();root.setAttribute('data-cw-perf-warm','1');clearSubscriptionGate();render()}
@@ -5310,8 +5311,8 @@ load=async function(round,quiet=false){
     S=next;selectedRound=next.selected_round;draft.clear();clearSubscriptionGate();__cwPerfWriteWarmState(next);root.removeAttribute('data-cw-perf-warm');render();return true;
   }catch(e){
     root.removeAttribute('data-cw-perf-warm');
-    if(e?.payload?.subscription_required){renderSubscriptionGate(e.payload);return false}
-    if(warm){try{toast('Не удалось обновить данные. Показываем последнюю версию.')}catch(_e){}return false}
+    if(e?.payload?.subscription_required){S=null;draft.clear();renderSubscriptionGate(e.payload);return false}
+    if(warm){root.setAttribute('data-cw-perf-warm','1');try{toast('Нет связи. Данные не обновлены, прогнозы временно недоступны.')}catch(_e){}return false}
     if(!quiet)main.innerHTML='<div class="empty"><b>Не удалось открыть приложение</b><br><br>'+esc(e?.message||'Ошибка')+'<br><br>Закрой Mini App и открой заново из бота.</div>';
     return false;
   }
@@ -6499,10 +6500,10 @@ const __CW62_HOME_SNAPSHOT_KEY='ciao-home-coherent-v1';
 const __CW62_HOME_SNAPSHOT_TTL=120000;
 let __cw62HomeAtomicBusy=false;
 function __cw62HomeSnapshotRead(){
-  try{const x=JSON.parse(sessionStorage.getItem(__CW62_HOME_SNAPSHOT_KEY)||localStorage.getItem(__CW62_HOME_SNAPSHOT_KEY)||'null');if(!x||!x.state||Date.now()-Number(x.at||0)>__CW62_HOME_SNAPSHOT_TTL)return null;return x}catch(_e){return null}
+  try{const key=__cw78AccountKey(__CW62_HOME_SNAPSHOT_KEY);if(!key)return null;const x=JSON.parse(sessionStorage.getItem(key)||'null');if(!x||!x.state||Date.now()-Number(x.at||0)>__CW62_HOME_SNAPSHOT_TTL)return null;return x}catch(_e){return null}
 }
 function __cw62HomeSnapshotWrite(){
-  try{if(!S)return;const ext={};for(const [k,v] of (__cwHomeExternalByCompetition||new Map()))ext[k]=Array.isArray(v)?v:[];const raw=JSON.stringify({at:Date.now(),state:S,external:ext});sessionStorage.setItem(__CW62_HOME_SNAPSHOT_KEY,raw);localStorage.setItem(__CW62_HOME_SNAPSHOT_KEY,raw)}catch(_e){}
+  try{if(!S)return;const ext={};for(const [k,v] of (__cwHomeExternalByCompetition||new Map()))ext[k]=Array.isArray(v)?v:[];const raw=JSON.stringify({at:Date.now(),state:S,external:ext});const key=__cw78AccountKey(__CW62_HOME_SNAPSHOT_KEY);if(!key)return;sessionStorage.setItem(key,raw);sessionStorage.removeItem(__CW62_HOME_SNAPSHOT_KEY);localStorage.removeItem(__CW62_HOME_SNAPSHOT_KEY)}catch(_e){}
 }
 function __cw62HomeSnapshotApply(x){
   if(!x?.state)return false;S=x.state;selectedRound=S?.selected_round??selectedRound;try{if(x.external&&typeof x.external==='object'){for(const [k,v] of Object.entries(x.external))__cwHomeExternalByCompetition.set(k,Array.isArray(v)?v:[]);if(Object.keys(x.external).length)__cwHomeExternalLoadedAt=Number(x.at)||Date.now()}}catch(_e){}return true
@@ -7238,13 +7239,13 @@ async function __cw75RefreshMatchCenter(){
   if(!matchViewId||matchLoading||document.hidden||!matchData)return false;const id=Number(matchViewId),source=String(matchViewSource||'serie_a'),active=String(matchCenterTab||'overview'),state=typeof __cw35LiveState==='function'?__cw35LiveState(matchData):String(matchData?.status||'scheduled');if(state==='finished')return false;
   let changed=false;
   if(source==='serie_a'&&__cw75ShouldCheckSnapshot(matchData)){
-    try{await __cw2014Snapshot({maxAgeMs:Math.max(0,__CW75_LIVE_SNAPSHOT_MS-750)});if(Number(matchViewId)!==id)return false;const row=__cw75SnapshotRow(id);if(row){const prev=matchData,next=__cw75ApplySnapshot(prev,row);matchData=next;__cw75VolatileAt.set(__cw75MatchKey(id,source),__cw75SnapshotAt);__cw75PatchAfterMerge(prev,next,active);changed=true}}
+    try{await __cw2014Snapshot({maxAgeMs:Math.max(0,__CW75_LIVE_SNAPSHOT_MS-750)});if(Number(matchViewId)!==id||String(matchViewSource||'serie_a')!==source)return false;const row=__cw75SnapshotRow(id);if(row){const prev=matchData,next=__cw75ApplySnapshot(prev,row);matchData=next;__cw75VolatileAt.set(__cw75MatchKey(id,source),__cw75SnapshotAt);__cw75PatchAfterMerge(prev,next,active);changed=true}}
     catch(_e){}
   }else if(source==='external'&&['live','halftime','extra_time','penalties'].includes(state)){
-    const key=__cw75MatchKey(id,source),last=Number(__cw75VolatileAt.get(key)||0);if(Date.now()-last>=__CW75_EXTERNAL_LIVE_MS){const prev=matchData;try{const fresh=await __cw9FastMatchApi(id,[],source);if(Number(matchViewId)!==id)return false;const next=__cw75MergeFresh(prev,fresh);matchData=next;__cw75VolatileAt.set(key,Date.now());__cw75PatchAfterMerge(prev,next,active);changed=true}catch(_e){}}
+    const key=__cw75MatchKey(id,source),last=Number(__cw75VolatileAt.get(key)||0);if(Date.now()-last>=__CW75_EXTERNAL_LIVE_MS){const prev=matchData;try{const fresh=await __cw9FastMatchApi(id,[],source);if(Number(matchViewId)!==id||String(matchViewSource||'serie_a')!==source)return false;const next=__cw75MergeFresh(prev,fresh);matchData=next;__cw75VolatileAt.set(key,Date.now());__cw75PatchAfterMerge(prev,next,active);changed=true}catch(_e){}}
   }
-  const currentState=typeof __cw35LiveState==='function'?__cw35LiveState(matchData):state;if(['live','halftime','extra_time','penalties'].includes(currentState)){const due=__cw75SectionsDue(__cw75SectionsForTab(active));if(due.length)await __cw75RequestSections(due,{reason:'live-tab'})}
-  try{__cw38WriteMatchCache?.(matchData,source)}catch(_e){}return changed
+  if(Number(matchViewId)!==id||String(matchViewSource||'serie_a')!==source)return false;const currentState=typeof __cw35LiveState==='function'?__cw35LiveState(matchData):state;if(['live','halftime','extra_time','penalties'].includes(currentState)){const due=__cw75SectionsDue(__cw75SectionsForTab(active));if(due.length)await __cw75RequestSections(due,{reason:'live-tab'})}
+  if(Number(matchViewId)!==id||String(matchViewSource||'serie_a')!==source)return false;try{__cw38WriteMatchCache?.(matchData,source)}catch(_e){}return changed
 }
 refreshMatchCenter=__cw75RefreshMatchCenter;
 const __cw75RefreshLiveBase=refreshLive;
@@ -7267,7 +7268,8 @@ function __cw75VisibleLive(){
   try{const pools=[];if(__cwPredExternalPayload?.matches)pools.push(__cwPredExternalPayload.matches);if(__cwMtPayload?.matches)pools.push(__cwMtPayload.matches);for(const list of (__cwHomeExternalByCompetition?.values?.()||[]))pools.push(list);return pools.some(rows=>(rows||[]).some(m=>['live','halftime','extra_time','penalties'].includes(String(m?.status??m?.liveStatus??m?.live_status??'').toLowerCase())))}catch(_e){return false}
 }
 function __cw75NextPollMs(){if(document.hidden)return __CW75_IDLE_POLL_MS;if(matchViewId){const state=matchData&&typeof __cw35LiveState==='function'?__cw35LiveState(matchData):'scheduled';if(state==='halftime')return 30000;if(['live','extra_time','penalties'].includes(state))return String(matchViewSource||'serie_a')==='serie_a'?__CW75_LIVE_SNAPSHOT_MS:__CW75_EXTERNAL_LIVE_MS;return __CW75_IDLE_POLL_MS}return __cw75VisibleLive()?Math.max(10000,Math.min(30000,Number(__cw75RecommendedPollMs)||10000)):__CW75_IDLE_POLL_MS}
-__cw36ScheduleNext=function(delay){if(__cw36SchedulerTimer)clearTimeout(__cw36SchedulerTimer);if(document.hidden)return;const requested=Number(delay)||0,target=requested>0&&requested<3000?Math.max(500,requested):__cw75NextPollMs();__cw36SchedulerTimer=setTimeout(async()=>{try{await __cwPerfTick()}finally{__cw36ScheduleNext(__cw75NextPollMs())}},target)};
+let __cw78ScheduleGeneration=0;
+__cw36ScheduleNext=function(delay){const generation=++__cw78ScheduleGeneration;if(__cw36SchedulerTimer)clearTimeout(__cw36SchedulerTimer);__cw36SchedulerTimer=null;if(document.hidden)return;const requested=Number(delay)||0,target=requested>0&&requested<3000?Math.max(500,requested):__cw75NextPollMs();__cw36SchedulerTimer=setTimeout(async()=>{if(generation!==__cw78ScheduleGeneration||document.hidden)return;__cw36SchedulerTimer=null;try{await __cwPerfTick()}finally{if(generation===__cw78ScheduleGeneration&&!document.hidden)__cw36ScheduleNext(__cw75NextPollMs())}},target)};
 try{if(__cw36SchedulerTimer)clearTimeout(__cw36SchedulerTimer);__cw36SchedulerTimer=null;__cw36ScheduleNext(__cw75NextPollMs())}catch(_e){}
 
 /* Leaving LIVE invalidates only volatile fields; heavy sections stay reusable, so re-entry is fresh without a request storm. */
@@ -7469,7 +7471,7 @@ function __cw76FocusTableTeams(){
 }
 function __cw76PatchLiveTable(){
   if(tab!=='seriea'||matchViewId||clubViewId||__cwTt2Comp!=='serie_a'||__cwTt2View!=='table')return false;const body=main?.querySelector?.('.cwtt2-body');if(!body)return false;
-  const before=new Map([...body.querySelectorAll('[data-cw76-team]')].map(el=>[String(el.dataset.cw76Team),el.getBoundingClientRect()])),y=Number(main?.scrollTop||0);body.innerHTML=__cwTt2Body();try{__cw35BindTableBody?.(body)}catch(_e){}try{__cwRuDecorateVisible?.()}catch(_e){}
+  const html=__cwTt2Body();if(body.__cw78LastHtml===html){__cw76FocusTableTeams();return false}const before=new Map([...body.querySelectorAll('[data-cw76-team]')].map(el=>[String(el.dataset.cw76Team),el.getBoundingClientRect()])),y=Number(main?.scrollTop||0);body.innerHTML=html;body.__cw78LastHtml=html;try{__cw35BindTableBody?.(body)}catch(_e){}try{__cwRuDecorateVisible?.()}catch(_e){}
   for(const el of body.querySelectorAll('[data-cw76-team]')){const old=before.get(String(el.dataset.cw76Team));if(!old)continue;const now=el.getBoundingClientRect(),dy=old.top-now.top;if(Math.abs(dy)<1)continue;el.style.transition='none';el.style.transform=`translateY(${dy}px)`;requestAnimationFrame(()=>{el.style.transition='transform .48s cubic-bezier(.2,.8,.2,1),background .25s ease,box-shadow .25s ease';el.style.transform=''})}
   if(main)main.scrollTop=y;requestAnimationFrame(__cw76FocusTableTeams);return true
 }
@@ -7484,7 +7486,7 @@ function __cw76MatchImpactHtml(d=matchData){
   return `<button type="button" class="cw76-match-impact" data-cw76-match-impact data-cw76-open-table><div class="cw76-match-impact-head"><div><small>LIVE-ТАБЛИЦА</small><b>Как матч меняет положение</b></div><span>Открыть таблицу →</span></div><div class="cw76-impact-grid">${card(home,m.home)}${card(away,m.away)}</div><div class="cw76-impact-note">${esc(note)}</div></button>`
 }
 function __cw76PatchMatchImpact(){
-  if(!matchViewId||!main)return false;const current=main.querySelector('[data-cw76-match-impact]'),html=__cw76MatchImpactHtml(matchData);if(!html){current?.remove?.();return false}const box=document.createElement('div');box.innerHTML=html;const next=box.firstElementChild;if(!next)return false;if(current)current.replaceWith(next);else main.querySelector('.mc-tabs-wrap')?.before(next);return true
+  if(!matchViewId||!main)return false;const current=main.querySelector('[data-cw76-match-impact]'),html=__cw76MatchImpactHtml(matchData);if(!html){current?.remove?.();return false}const box=document.createElement('div');box.innerHTML=html;const next=box.firstElementChild;if(!next)return false;if(current){if(!current.isEqualNode(next))current.replaceWith(next)}else main.querySelector('.mc-tabs-wrap')?.before(next);return true
 }
 const __cw76MatchHtmlBase=matchCenterHtml;
 matchCenterHtml=function(d){const html=__cw76MatchHtmlBase(d),impact=__cw76MatchImpactHtml(d);if(!impact)return html;return html.replace(/(<div class="mc-tabs-wrap")/,impact+'$1')};
@@ -7522,7 +7524,7 @@ try{requestAnimationFrame(()=>{__cw76PatchLiveTable();__cw76PatchMatchImpact()})
 let __cw77TableMode='live';
 try{const x=sessionStorage.getItem('ciao:cw77:table-mode');if(x==='official'||x==='live')__cw77TableMode=x}catch(_e){}
 const __cw77WarmCache=new Map(),__cw77ScoreState=new Map();
-let __cw77WarmObserver=null,__cw77SwipeStart=null;
+let __cw77WarmObserver=null,__cw77SwipeStart=null;const __cw78ObservedTargets=new WeakSet();
 
 /* Overview regression fix: metadata-only arrivals must repaint Form / stadium / referee. */
 function __cw77PatchOverviewMeta(prev,next,key=matchCenterTab){
@@ -7569,7 +7571,7 @@ function __cw77InjectAfterHero(html,extra){if(!extra)return String(html||'');con
 function __cw77FavoriteLivePositionHtml(){
   const fav=Number(S?.user?.favorite_team_id??S?.user?.favorite_team?.id)||0;if(!fav)return'';const engine=__cw76ComputeLiveTable(),row=__cw76TeamRow(engine,fav);if(!engine.live||!row?.__live)return'';const move=Number(row.__movement)||0,delta=Number(row.points)-Number(row.__base_points);return `<div class="cw77-fav-live-position" data-cw77-fav-live><small>СЕЙЧАС В LIVE-ТАБЛИЦЕ</small><b>${row.__base_position} → ${row.position} место ${move?`<i class="${move>0?'up':'down'}">${move>0?'↑':'↓'}${Math.abs(move)}</i>`:''}</b><span>${row.__base_points} → ${row.points} очк.${delta?` · +${delta} LIVE`:''} · ${esc(__cw76ZoneLabel(row.position))}</span></div>`}
 function __cw77PatchFavoriteLivePosition(){
-  const old=main?.querySelector?.('[data-cw77-fav-live]');if(tab!=='predict'||matchViewId||clubViewId){old?.remove?.();return false}const html=__cw77FavoriteLivePositionHtml();if(!html){old?.remove?.();return false}const box=document.createElement('div');box.innerHTML=html;const next=box.firstElementChild;if(old)old.replaceWith(next);else main?.querySelector?.('.cw211-favorite-title')?.append?.(next);return true
+  const old=main?.querySelector?.('[data-cw77-fav-live]');if(tab!=='predict'||matchViewId||clubViewId){old?.remove?.();return false}const html=__cw77FavoriteLivePositionHtml();if(!html){old?.remove?.();return false}const box=document.createElement('div');box.innerHTML=html;const next=box.firstElementChild;if(old){if(!old.isEqualNode(next))old.replaceWith(next)}else main?.querySelector?.('.cw211-favorite-title')?.append?.(next);return true
 }
 
 function __cw77TableToggleHtml(engine){if(!engine?.live)return'';return `<div class="cw77-table-toggle" role="group" aria-label="Режим таблицы"><button type="button" data-cw77-table-mode="official" class="${__cw77TableMode==='official'?'active':''}">Официальная</button><button type="button" data-cw77-table-mode="live" class="${__cw77TableMode==='live'?'active live':''}">LIVE сейчас</button></div>`}
@@ -7580,9 +7582,9 @@ const __cw77TtBodyBase=__cwTt2Body;
 __cwTt2Body=function(){if(__cwTt2Comp==='serie_a'&&__cwTt2View==='table')return __cw77SerieBody();return __cw77TtBodyBase()};
 
 function __cw77GoalToast(text,key){if(!text)return;try{if(typeof __cw36QueueToast==='function'){__cw36QueueToast(text,'goal',key,'medium');return}}catch(_e){}try{toast(text)}catch(_e){}}
-function __cw77SeedScoreState(){for(const r of __cw76LiveRows()){const id=Number(r?.id)||0;if(id)__cw77ScoreState.set(id,{h:Number(r?.home_score),a:Number(r?.away_score)})}}
+function __cw77SeedScoreState(){for(const r of __cw76LiveRows()){const id=Number(r?.id)||0;if(id&&r?.home_score!=null&&r?.away_score!=null)__cw77ScoreState.set(id,{h:Number(r.home_score),a:Number(r.away_score)})}}
 function __cw77DetectGoalChange(payload){
-  for(const r of Array.isArray(payload?.matches)?payload.matches:[]){const id=Number(r?.id)||0;if(!id)continue;const h=Number(r?.home_score),a=Number(r?.away_score),prev=__cw77ScoreState.get(id);__cw77ScoreState.set(id,{h,a});if(!prev||![h,a,prev.h,prev.a].every(Number.isFinite)||(h<=prev.h&&a<=prev.a))continue;if(Number(matchViewId)===id)continue;const meta=__cw77SerieMeta(id),team=h>prev.h&&a===prev.a?meta?.home:a>prev.a&&h===prev.h?meta?.away:null,name=String(team?.short_name||team?.name||'Гол');__cw77GoalToast(`ГОЛ · ${name} · ${h}:${a}`,`cw77-goal:${id}:${h}:${a}`)}
+  for(const r of Array.isArray(payload?.matches)?payload.matches:[]){const id=Number(r?.id)||0;if(!id)continue;if(r?.home_score==null||r?.away_score==null)continue;const h=Number(r.home_score),a=Number(r.away_score),prev=__cw77ScoreState.get(id);__cw77ScoreState.set(id,{h,a});if(!prev||![h,a,prev.h,prev.a].every(Number.isFinite)||(h<=prev.h&&a<=prev.a)||!['live','halftime','extra_time','penalties','finished'].includes(__cw35LiveState(r)))continue;if(Number(matchViewId)===id)continue;const meta=__cw77SerieMeta(id),team=h>prev.h&&a===prev.a?meta?.home:a>prev.a&&h===prev.h?meta?.away:null,name=String(team?.short_name||team?.name||'Гол');__cw77GoalToast(`ГОЛ · ${name} · ${h}:${a}`,`cw77-goal:${id}:${h}:${a}`)}
 }
 __cw77SeedScoreState();
 try{const __cw77CommitBase=__cw76CommitLiveSnapshot;__cw76CommitLiveSnapshot=function(payload){__cw77DetectGoalChange(payload);const out=__cw77CommitBase(payload);requestAnimationFrame(()=>{__cw77PatchFavoriteLivePosition();__cw77PatchClubLiveDashboard();__cw77PatchMatchExtras()});return out}}catch(_e){}
@@ -7592,7 +7594,7 @@ function __cw77ClubLiveDashboardHtml(){
   return `<button type="button" class="cw77-club-live" data-cw77-club-live-match="${__cw76MatchId(m)}"><div><small>КЛУБ СЕЙЧАС ИГРАЕТ</small><b>${esc(__cw35LiveLabel(m))} · ${esc(score)}</b><span>${esc(opp?.name||'Соперник')} · ${row.__base_position} → ${row.position} место${move?` · ${move>0?'↑':'↓'}${Math.abs(move)}`:''}</span></div><strong>Матч-центр →</strong></button>`
 }
 function __cw77PatchClubLiveDashboard(){
-  const old=main?.querySelector?.('[data-cw77-club-live-match]');if(!clubViewId){old?.remove?.();return false}const html=__cw77ClubLiveDashboardHtml();if(!html){old?.remove?.();return false}const box=document.createElement('div');box.innerHTML=html;const next=box.firstElementChild;if(old)old.replaceWith(next);else main?.querySelector?.('.cw16-club-hero')?.insertAdjacentElement?.('afterend',next);return true
+  const old=main?.querySelector?.('[data-cw77-club-live-match]');if(!clubViewId){old?.remove?.();return false}const html=__cw77ClubLiveDashboardHtml();if(!html){old?.remove?.();return false}const box=document.createElement('div');box.innerHTML=html;const next=box.firstElementChild;if(old){if(!old.isEqualNode(next))old.replaceWith(next)}else main?.querySelector?.('.cw16-club-hero')?.insertAdjacentElement?.('afterend',next);return true
 }
 try{const __cw77ClubHtmlBase=clubProfileHtml;clubProfileHtml=function(d){const html=String(__cw77ClubHtmlBase(d)||''),live=__cw77ClubLiveDashboardHtml();if(!live)return html;try{const box=document.createElement('div');box.innerHTML=html;const hero=box.querySelector('.cw16-club-hero');if(hero&&!box.querySelector('[data-cw77-club-live-match]'))hero.insertAdjacentHTML('afterend',live);return box.innerHTML}catch(_e){return html}}}catch(_e){}
 
@@ -7603,14 +7605,14 @@ function __cw77WarmMatchLocal(id,source='serie_a'){
   if(!data)return false;__cw77WarmCache.set(key,{at:Date.now(),data});return true
 }
 function __cw77ObserveWarmTargets(){
-  if(typeof IntersectionObserver==='undefined'||!main)return false;if(__cw77WarmObserver)__cw77WarmObserver.disconnect();
-  __cw77WarmObserver=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;const el=e.target,id=Number(el?.dataset?.cw76LiveMatch??el?.dataset?.cw38HomeMatch??el?.dataset?.mid)||0,src=String(el?.dataset?.cw38HomeSource||'serie_a');if(id)__cw77WarmMatchLocal(id,src);__cw77WarmObserver.unobserve(el)}},{root:main,rootMargin:'220px 0px'});
-  for(const el of main.querySelectorAll('[data-cw76-live-match],[data-cw38-home-match],.match[data-mid],.mine-match[data-mid]'))__cw77WarmObserver.observe(el);return true
+  if(typeof IntersectionObserver==='undefined'||!main)return false;
+  if(!__cw77WarmObserver)__cw77WarmObserver=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;const el=e.target,id=Number(el?.dataset?.cw76LiveMatch??el?.dataset?.cw38HomeMatch??el?.dataset?.mid)||0,src=String(el?.dataset?.cw38HomeSource||'serie_a');if(id)__cw77WarmMatchLocal(id,src);__cw77WarmObserver.unobserve(el)}},{root:main,rootMargin:'220px 0px'});
+  for(const el of main.querySelectorAll('[data-cw76-live-match],[data-cw38-home-match],.match[data-mid],.mine-match[data-mid]'))if(!__cw78ObservedTargets.has(el)){__cw78ObservedTargets.add(el);__cw77WarmObserver.observe(el)}return true
 }
 try{const __cw77OpenMatchBase=openMatchCenter;openMatchCenter=async function(id,source=matchViewSource){const mid=Number(id),src=String(source||matchViewSource||'serie_a'),warm=__cw77WarmCache.get(`${src}:${mid}`);if(warm?.data){try{const env=__cw75CacheEnvelope?.(mid,src);if(!env?.data)sessionStorage.setItem(__cw38MatchCacheKey(mid,src),JSON.stringify({at:warm.at,data:warm.data,cw75:{volatile_at:0,sections:{}}}))}catch(_e){}}return await __cw77OpenMatchBase(mid,src)}}catch(_e){}
 
 function __cw77PatchMatchExtras(){
-  if(!matchViewId||!main)return false;const pred=__cw77PredictionNeedHtml(matchData),sw=__cw77LiveMatchSwitcherHtml(matchData),replace=(sel,html,cls)=>{const old=main.querySelector(sel);if(!html){old?.remove?.();return}const box=document.createElement('div');box.innerHTML=html;const next=box.firstElementChild;if(old)old.replaceWith(next);else{const hero=main.querySelector('.mc-hero');if(hero)hero.insertAdjacentElement('afterend',next)}};replace('[data-cw77-live-switcher]',sw);replace('[data-cw77-pred-need]',pred);__cw77BindLiveSwipe();return true
+  if(!matchViewId||!main)return false;const pred=__cw77PredictionNeedHtml(matchData),sw=__cw77LiveMatchSwitcherHtml(matchData),replace=(sel,html,cls)=>{const old=main.querySelector(sel);if(!html){old?.remove?.();return}const box=document.createElement('div');box.innerHTML=html;const next=box.firstElementChild;if(old){if(!old.isEqualNode(next))old.replaceWith(next)}else{const hero=main.querySelector('.mc-hero');if(hero)hero.insertAdjacentElement('afterend',next)}};replace('[data-cw77-live-switcher]',sw);replace('[data-cw77-pred-need]',pred);__cw77BindLiveSwipe();return true
 }
 function __cw77BindLiveSwipe(){
   const host=main?.querySelector?.('.mc-hero');if(!host||host.dataset.cw77SwipeBound==='1')return;host.dataset.cw77SwipeBound='1';host.addEventListener('touchstart',e=>{const t=e.touches?.[0];if(t)__cw77SwipeStart={x:t.clientX,y:t.clientY,at:Date.now()}},{passive:true});host.addEventListener('touchend',e=>{const t=e.changedTouches?.[0],s=__cw77SwipeStart;__cw77SwipeStart=null;if(!t||!s)return;const dx=t.clientX-s.x,dy=Math.abs(t.clientY-s.y);if(Math.abs(dx)<70||dy>55||Date.now()-s.at>800)return;const b=main?.querySelector?.(dx<0?'[data-cw77-live-next]':'[data-cw77-live-prev]');b?.click?.()},{passive:true})
@@ -8713,5 +8715,13 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 </style>
 <!-- /ciao-v77.1-live-switcher-table-hotfix-style -->
 
+<style id="ciao-v78-accessible-mobile">
+#ciao-miniapp-root button:focus-visible,#ciao-miniapp-root [role="button"]:focus-visible{outline:2px solid #9aafff;outline-offset:2px}
+#ciao-miniapp-root .cw77-live-switcher button{touch-action:manipulation}
+#ciao-miniapp-root .cw77-live-switcher--multi>button{min-height:48px}
+#ciao-miniapp-root .cw77-live-switcher--multi>button b,#ciao-miniapp-root .cw771-switch-copy b{font-size:11px;line-height:1.35}
+#ciao-miniapp-root .cw77-live-switcher--multi>button small,#ciao-miniapp-root .cw771-switch-copy small{font-size:9px}
+@media(prefers-reduced-motion:reduce){#ciao-miniapp-root *,#ciao-miniapp-root *::before,#ciao-miniapp-root *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </body>
 </html>
