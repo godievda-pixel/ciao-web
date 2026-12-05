@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#091BBD">
-<meta name="ciao-build" content="ciao-web-v78-1-20261205">
+<meta name="ciao-build" content="ciao-web-v79-20261205">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3765,7 +3765,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     try{await __cwNotifRouteFromUrl()}catch(_e){}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
-  const __CW22_BUILD='ciao-web-v78-1-20261205';
+  const __CW22_BUILD='ciao-web-v79-20261205';
   const __CW22_VIEW_KEY='ciao:v22:view';
   const __CW22_VIEW_MAX_AGE=6*60*60*1000;
   const __cw22SeenIncidents=new Map();
@@ -5116,7 +5116,7 @@ openClubProfile=async function(teamId){
   }catch(e){
     if(Number(clubViewId)===id){if(!cached)clubViewData={...clubViewData,__error:e.message||'Не удалось загрузить клуб'};else toast(e.message||'Не удалось обновить профиль клуба')}
   }finally{
-    if(Number(clubViewId)===id){__cw16ClubLoading=false;__cw16ClubSectionLoading=false;render();if(main)main.scrollTop=0}
+    if(Number(clubViewId)===id&&clubViewScope==='overall'){__cw16ClubLoading=false;__cw16ClubSectionLoading=false;render();if(main)main.scrollTop=0}
   }
 };
 
@@ -6403,7 +6403,7 @@ async function __cw61PostJson(url,body,timeoutMs=6000){
     const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{try{controller?.abort()}catch(_e){}const e=new Error('Данные матча загружаются слишком долго');e.code='CW61_TIMEOUT';reject(e)},ms)});
     const request=fetch(url,{method:'POST',headers:{'content-type':'application/json','x-telegram-init-data':String(initData||'')},body:JSON.stringify(body),...(controller?{signal:controller.signal}:{})});
     const r=await Promise.race([request,timeout]);
-    const j=await r.json().catch(()=>({}));
+    const j=await Promise.race([r.json().catch(()=>({})),timeout]);
     if(!r.ok||!j?.ok){const e=new Error(String(j?.error||('HTTP '+r.status)));e.status=r.status;e.payload=j;throw e}
     return j;
   }catch(e){
@@ -6436,7 +6436,7 @@ function __cw61MergeMatch(base,next){
   try{return typeof __cw9MergeMatch==='function'?__cw9MergeMatch(base,next):{...base,...next,match:{...(base?.match||{}),...(next?.match||{})}}}catch(_e){return {...base,...next}}
 }
 function __cw61RenderMatch(data,mid,src,{preserveScroll=false}={}){
-  if(Number(matchViewId)!==Number(mid)||!data)return false;
+  if(Number(matchViewId)!==Number(mid)||String(matchViewSource||'serie_a')!==String(src||'serie_a')||!data)return false;
   const y=preserveScroll?Number(main?.scrollTop||0):0;
   matchData=typeof __cw35NormalizeMatchData==='function'?__cw35NormalizeMatchData(data):data;
   matchViewSource=String(src||matchViewSource||'serie_a');
@@ -6902,9 +6902,9 @@ async function __cw72ResolveExternalRoute(route){
   }catch(_e){return 0}
 }
 async function __cw72OpenClubMatch(mid){
-  const key=String(Number(mid)||0),route=__cw72ClubMatchRoutes.get(key)||{id:Number(mid)||0,source:['coppa','europe'].includes(String(clubViewScope||''))?'external':'serie_a',competition:String(clubViewScope||'')==='coppa'?'coppa_italia':'',provider:0};
+  const startClub=Number(clubViewId),startScope=clubViewScope,key=String(Number(mid)||0),route=__cw72ClubMatchRoutes.get(key)||{id:Number(mid)||0,source:['coppa','europe'].includes(String(clubViewScope||''))?'external':'serie_a',competition:String(clubViewScope||'')==='coppa'?'coppa_italia':'',provider:0};
   let id=Number(route.id)||0;if(route.source==='external')id=await __cw72ResolveExternalRoute(route);
-  if(!id){try{toast('Матч-центр для этого матча пока недоступен')}catch(_e){}return false}
+  if(Number(clubViewId)!==startClub||clubViewScope!==startScope)return false;if(!id){try{toast('Матч-центр для этого матча пока недоступен')}catch(_e){}return false}
   __cw16ClubReturnFromMatch={teamId:clubViewId,data:clubViewData,tab:clubViewTab,scope:clubViewScope,outerReturn:clubReturnSnapshot,history:__cw16ClubHistory.slice(),scrollTop:main?.scrollTop??0};
   clubViewId=null;clubViewData=null;root.classList.remove('club-profile-open');await openMatchCenter(id,route.source);return true;
 }
@@ -7687,6 +7687,71 @@ __cw76LiveTeamMeta=function(r,engine){
 };
 /* /ciao-v77.2-projected-live-phase-fix */
 /* /ciao-v77.1-live-switcher-table-hotfix */
+
+
+/* Ciao v79: per-screen data state, explicit refresh, player detail from loaded data. */
+const __cw79Tables=new Map(),__cw79ClubFlights=new Map();
+function __cw79TableStatus(c,v){const k=__cwTt2Key(c,v);if(!__cw79Tables.has(k))__cw79Tables.set(k,{busy:false,error:'',promise:null});return __cw79Tables.get(k)}
+function __cw79VisibleTable(c,v){return tab==='seriea'&&!clubViewId&&!matchViewId&&__cwTt2Comp===c&&__cwTt2View===v}
+function __cw79PaintTable(c,v){if(!__cw79VisibleTable(c,v))return;const body=main?.querySelector('.cwtt2-body');if(!body)return;const y=main.scrollTop,html=__cwTt2Body();if(body.__cw79Html!==html){body.innerHTML=html;body.__cw79Html=html;__cw35BindTableBody(body);main.scrollTop=y}}
+function __cw79ValidTable(c,v,p){if(!p||typeof p!=='object')return false;if(v==='table'&&c==='coppa_italia')return Array.isArray(p.rounds)&&p.rounds.length>0;if(!Array.isArray(p.rows))return false;if(v==='table'&&['ucl','uel','uecl'].includes(c)){const pos=p.rows.map(r=>Number(r.position));return pos.length===36&&new Set(pos).size===36&&pos.every(n=>n>=1&&n<=36)}return p.rows.length>0}
+__cwPerfTableFetch=function(c,v,{force=false}={}){
+  if(v==='table'&&c==='serie_a')return Promise.resolve(true);
+  const k=__cwTt2Key(c,v),st=__cw79TableStatus(c,v);if(st.promise)return st.promise;
+  st.busy=true;st.error='';__cw79PaintTable(c,v);
+  const action=v==='table'?(c==='coppa_italia'?'bracket':'standings'):'leaders',key='tt:'+c+':'+action,ttl=action==='leaders'?1800000:__CW_PERF_TABLE_TTL;
+  const dataP=__cwPerfRequest(key,()=>__cwPerfJsonPost(__CWTT_API,{action,competition:c}),ttl,{force});
+  const assetsP=action==='standings'?__cwPerfRequest('tt-assets:'+c,()=>__cwPerfJsonPost(__CWTT_API,{action:'assets',competition:c}),__CW_PERF_ASSETS_TTL).catch(()=>({rows:[]})):Promise.resolve({rows:[]});
+  st.promise=dataP.then(d=>{
+    if(!__cw79ValidTable(c,v,d)){__cwPerfInvalidate(key);throw new Error('Поставщик вернул неполные данные')}
+    __cwTt2Cache.set(k,d);st.error='';__cw79PaintTable(c,v);
+    return assetsP.then(a=>{if(a?.rows?.length){const merged=__cwTt2MergeAssets({...d},a);__cwTt2Cache.set(k,merged)}return true})
+  }).catch(e=>{st.error=String(e?.message||'Не удалось обновить данные');return false}).finally(()=>{st.busy=false;st.promise=null;__cw79PaintTable(c,v)});
+  return st.promise
+};
+const __cw79BodyBase=__cwTt2Body;
+__cwTtUpdated=function(p){const t=Date.parse(p?.fetched_at||'');if(!Number.isFinite(t))return 'Дата обновления неизвестна';const date=new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(t));return (p?.stale?'Кэш · ':'Данные от ')+date};
+__cwTt2Body=function(){
+  const c=__cwTt2Comp,v=__cwTt2View;if(c==='serie_a'&&v==='table')return __cw79BodyBase();
+  const st=__cw79TableStatus(c,v),p=__cwTt2Cache.get(__cwTt2Key(c,v));
+  const has=__cw79ValidTable(c,v,p),date=Date.parse(p?.fetched_at||''),old=has&&(p?.stale||!Number.isFinite(date)||Date.now()-date>(v==='table'?300000:1800000));
+  const status=st.busy?'Обновляем…':st.error?'Не удалось обновить':old?'Данные из кэша':'Обновить';
+  const bar='<div class="cw79-data-bar" role="status"><span>'+esc(has?__cwTtUpdated(p):st.error?'Нет данных':'Данные турнира')+'</span><button type="button" data-cw79-table-refresh '+(st.busy?'disabled':'')+'>'+esc(status)+'</button></div>';
+  if(!has)return bar+'<div class="cwtt2-empty">'+esc(st.busy?'Загружаем данные…':st.error?'Не удалось загрузить таблицу. Нажмите «Не удалось обновить», чтобы повторить.':'Нажмите «Обновить», чтобы загрузить данные.')+'</div>';
+  return bar+(st.error?'<div class="cw79-stale-note">Показана последняя доступная версия.</div>':'')+(v==='table'?(c==='coppa_italia'?__cwTt2Bracket(p):__cwTt2Standings(p)):__cwTt2Leaders(p,v))
+};
+root.addEventListener('click',e=>{const b=e.target.closest?.('[data-cw79-table-refresh]');if(!b)return;e.preventDefault();__cwTt2Fetch(__cwTt2Comp,__cwTt2View,{force:true})});
+const __cw79SquadBase=__cw16SquadHtml,__cw79StatsBase=__cw16StatsHtml;
+function __cw79PlayerList(d){const s=d?.squad||{};return Object.keys(__cw16SquadTitles).flatMap(k=>Array.isArray(s[k])?s[k]:[])}
+function __cw79InteractivePlayers(html,selector,kind){const box=document.createElement('div');box.innerHTML=html;[...box.querySelectorAll(selector)].forEach((el,i)=>{el.setAttribute('data-cw79-player',kind+':'+i);el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Открыть профиль игрока')});return box.innerHTML}
+__cw16SquadHtml=function(d){return __cw79InteractivePlayers(__cw79SquadBase(d),'.cw17-squad-row','squad')};
+__cw16StatsHtml=function(d){return __cw79InteractivePlayers(__cw79StatsBase(d),'.cw17-player-stat-card','stats')};
+function __cw79PlayerProfile(key){
+  if(!clubViewId||!clubViewData)return;const [kind,index]=String(key).split(':'),d=clubViewData,rows=kind==='squad'?__cw79PlayerList(d):d?.player_stats?.players;
+  const p=Array.isArray(rows)?rows[Number(index)]:null;if(!p)return;
+  const id=p.player_id??p.id??p.bsd_player_id,stats=(d?.player_stats?.players||[]).find(x=>id!=null&&String(x.player_id??x.id??x.bsd_player_id)===String(id))||{};
+  const identity=__cw79PlayerList(d).find(x=>id!=null&&String(x.player_id??x.id??x.bsd_player_id)===String(id))||{};
+  const x={...identity,...stats,...p},name=x.name||x.short_name||'Игрок',team=d.team?.name||'Клуб',scope=d.scope_label||__cw16ClubScopeLabels[clubViewScope]||'Все турниры';
+  const metrics=[['Матчи',x.appearances],['Минуты',x.minutes],['Голы',x.goals],['Ассисты',x.assists],['Рейтинг',x.rating==null?null:Number(x.rating).toFixed(2)],['Жёлтые',x.yellow_cards],['Красные',x.red_cards]];
+  const meta=[__cw17Position(x.position),__cw17Country(x.nationality),x.age!=null?x.age+' лет':null].filter(Boolean).join(' · ');
+  const box=document.createElement('div');box.className='cw79-player-backdrop';box.innerHTML='<section class="cw79-player-panel" role="dialog" aria-modal="true" aria-label="Профиль игрока"><header><span>ПРОФИЛЬ ИГРОКА</span><button type="button" data-cw79-player-close aria-label="Закрыть">×</button></header><div class="cw79-player-title"><div class="cw79-player-number">'+esc(x.jersey_number??'—')+'</div><div><h2>'+esc(name)+'</h2><p>'+esc(team)+(meta?' · '+esc(meta):'')+'</p></div></div><div class="cw79-player-scope">'+esc(scope)+'</div><div class="cw79-player-grid">'+metrics.map(([label,value])=>'<div><b>'+esc(value==null||value==='NaN'?'—':value)+'</b><span>'+esc(label)+'</span></div>').join('')+'</div><p class="cw79-player-note">Показатели из текущих данных клуба. Прочерк — нет данных.</p></section>';
+  root.querySelector('.cw79-player-backdrop')?.remove();root.append(box);box.querySelector('button')?.focus()
+}
+function __cw79PlayerClick(e){const close=e.target.closest?.('[data-cw79-player-close]');if(close||e.target.matches?.('.cw79-player-backdrop')){root.querySelector('.cw79-player-backdrop')?.remove();return}const el=e.target.closest?.('[data-cw79-player]');if(el){e.preventDefault();e.stopPropagation();__cw79PlayerProfile(el.dataset.cw79Player)}}
+root.addEventListener('click',__cw79PlayerClick);
+root.addEventListener('keydown',e=>{if(e.key==='Escape'){root.querySelector('.cw79-player-backdrop')?.remove();return}if(e.key==='Enter'||e.key===' '){const el=e.target.closest?.('[data-cw79-player]');if(el){e.preventDefault();__cw79PlayerProfile(el.dataset.cw79Player)}}});
+loadClubSections=async function(sections){
+  if(!clubViewId)return;const id=Number(clubViewId),scope=clubViewScope,key=__cwOptClubKey(id,scope),wanted=[...new Set((sections||[]).filter(k=>['overview','matches','squad','stats'].includes(k)))];
+  const active=()=>Number(clubViewId)===id&&clubViewScope===scope;
+  if(__cw79ClubFlights.has(key)){await __cw79ClubFlights.get(key);if(!active())return}
+  const needed=wanted.filter(k=>!__cw16Loaded(k));if(!needed.length)return;
+  __cw16ClubSectionLoading=true;render();
+  const job=Promise.resolve().then(()=>__cwOptClubRequest(id,needed,scope)).then(r=>{const merged=__cw16MergeClub(active()?clubViewData:__cw16ScopeCacheGet(id,scope),r);__cw16ScopeCacheSet(id,scope,merged);if(active())clubViewData=merged}).catch(e=>{if(active()){clubViewData={...(clubViewData||{}),errors:{...(clubViewData?.errors||{}),[needed[0]]:e?.message||'Ошибка'}};toast('Не удалось загрузить раздел клуба')}}).finally(()=>{__cw79ClubFlights.delete(key);if(active()){__cw16ClubSectionLoading=false;render()}});
+  __cw79ClubFlights.set(key,job);await job
+};
+const __cw79ClubPageBase=__cw62ClubPageHtml;
+__cw62ClubPageHtml=function(d){const html=__cw79ClubPageBase(d),missing=__cw62ClubSectionsForScope(clubViewScope).filter(k=>k!=='matches'&&!__cw16Loaded(k,d));return html+(missing.length&&!__cw16ClubSectionLoading?'<div class="cw79-club-retry"><span>Часть данных клуба ещё не загружена</span><button type="button" data-cw79-club-retry>Повторить</button></div>':'')};
+root.addEventListener('click',e=>{if(e.target.closest?.('[data-cw79-club-retry]'))loadClubSections(__cw62ClubSectionsForScope(clubViewScope))});
 
 /* ===== /Ciao, Web! v22.5 product polish layer ===== */
 
@@ -8724,6 +8789,27 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 #ciao-miniapp-root .cw77-live-switcher--multi>button b,#ciao-miniapp-root .cw771-switch-copy b{font-size:11px;line-height:1.35}
 #ciao-miniapp-root .cw77-live-switcher--multi>button small,#ciao-miniapp-root .cw771-switch-copy small{font-size:9px}
 @media(prefers-reduced-motion:reduce){#ciao-miniapp-root *,#ciao-miniapp-root *::before,#ciao-miniapp-root *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<style id="ciao-v79-style">
+#ciao-miniapp-root .cw79-data-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px;color:#aab8d4;font:700 10px/1.35 Manrope,sans-serif}
+#ciao-miniapp-root .cw79-data-bar button,#ciao-miniapp-root .cw79-club-retry button{border:1px solid rgba(133,155,255,.25);border-radius:11px;background:rgba(65,91,224,.13);color:#e6ebff;min-height:40px;padding:8px 12px;font:800 10px Manrope,sans-serif}
+#ciao-miniapp-root .cw79-data-bar button:disabled{opacity:.55}
+#ciao-miniapp-root .cw79-stale-note,#ciao-miniapp-root .cw79-club-retry{padding:10px 12px;border:1px solid rgba(240,190,85,.22);border-radius:12px;color:#e5c785;background:rgba(240,190,85,.06);font:700 11px/1.4 Manrope,sans-serif;margin:8px 0}
+#ciao-miniapp-root .cw79-club-retry{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ciao-miniapp-root [data-cw79-player]{cursor:pointer;touch-action:manipulation}
+#ciao-miniapp-root .cw79-player-backdrop{position:absolute;inset:0;z-index:9999;background:rgba(2,7,20,.78);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+#ciao-miniapp-root .cw79-player-panel{width:100%;max-width:520px;max-height:85%;overflow:auto;background:#111b38;border:1px solid rgba(136,155,255,.24);border-radius:24px;padding:18px;color:#eef2ff;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+#ciao-miniapp-root .cw79-player-panel header{display:flex;justify-content:space-between;align-items:center;color:#8da2ff;font:800 10px Unbounded,Manrope,sans-serif;letter-spacing:.08em}
+#ciao-miniapp-root .cw79-player-panel header button{width:44px;height:44px;border-radius:13px;border:1px solid rgba(255,255,255,.12);background:#1e2d54;color:white;font-size:24px}
+#ciao-miniapp-root .cw79-player-title{display:flex;gap:12px;align-items:center;margin:14px 0}
+#ciao-miniapp-root .cw79-player-number{min-width:50px;height:50px;border-radius:15px;display:grid;place-items:center;background:#243d9c;font:800 18px Unbounded,sans-serif}
+#ciao-miniapp-root .cw79-player-title h2{margin:0;font:800 18px/1.3 Manrope,sans-serif}
+#ciao-miniapp-root .cw79-player-title p,#ciao-miniapp-root .cw79-player-note{margin:5px 0;color:#a4b0cd;font:600 11px/1.5 Manrope,sans-serif}
+#ciao-miniapp-root .cw79-player-scope{color:#8da2ff;font:800 11px Manrope,sans-serif;margin:12px 0}
+#ciao-miniapp-root .cw79-player-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#ciao-miniapp-root .cw79-player-grid>div{display:grid;gap:5px;padding:12px 8px;text-align:center;border-radius:13px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06)}
+#ciao-miniapp-root .cw79-player-grid b{font:800 18px Manrope,sans-serif;font-variant-numeric:tabular-nums}
+#ciao-miniapp-root .cw79-player-grid span{font:700 10px Manrope,sans-serif;color:#a4b0cd}
 </style>
 </body>
 </html>
