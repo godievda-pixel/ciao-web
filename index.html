@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#091BBD">
-<meta name="ciao-build" content="ciao-web-v81-20261205">
+<meta name="ciao-build" content="ciao-web-v81-1-20261205">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3765,7 +3765,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     try{await __cwNotifRouteFromUrl()}catch(_e){}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
-  const __CW22_BUILD='ciao-web-v81-20261205';
+  const __CW22_BUILD='ciao-web-v81-1-20261205';
   const __CW22_VIEW_KEY='ciao:v22:view';
   const __CW22_VIEW_MAX_AGE=6*60*60*1000;
   const __cw22SeenIncidents=new Map();
@@ -4936,7 +4936,7 @@ function __cwTt2Standings(p){const rs=Array.isArray(p?.rows)?p.rows:[];if(!rs.le
 function __cwTt2Bracket(p){const r=Array.isArray(p?.rounds)?p.rounds:[];return r.length?'<div class="cwtt2-caption"><b>Кубок Италии · сетка</b><span>'+__cwTtEsc(__cwTtUpdated(p))+'</span></div><div class="cwtt-bracket-scroll cwtt2-bracket-scroll"><div class="cwtt-bracket">'+r.map(__cwTtBracketRound).join('')+'</div></div>':'<div class="cwtt2-empty">Сетка пока недоступна</div>'}
 function __cwTt2Leaders(p,v){const m=v==='scorers'?'goals':v==='assists'?'assists':'goal_contributions',r=(Array.isArray(p?.rows)?p.rows.slice():[]).sort((a,b)=>(Number(b?.[m])||0)-(Number(a?.[m])||0)).slice(0,100);if(!r.length)return '<div class="cwtt2-empty">Статистика игроков пока недоступна</div>';return '<div class="cwtt2-caption"><b>'+__cwTtEsc(__cwTt2Label(__CWTT2_VIEWS,v))+'</b><span>'+__cwTtEsc(__cwTt2Label(__CWTT2_COMPS,__cwTt2Comp))+'</span></div><div class="cwtt2-leaders">'+r.map((x,i)=>'<div class="cwtt2-leader"><span>'+(i+1)+'</span>'+__cwTt2Logo(x)+'<span class="cwtt2-player"><b>'+__cwTtEsc(x?.name||'Игрок')+'</b><small>'+__cwTtEsc(__cwRuTeamName(x?.team_name||'—'))+'</small></span><span>'+Number(x?.goals||0)+'+'+Number(x?.assists||0)+'</span><strong>'+Number(x?.[m]||0)+'</strong></div>').join('')+'</div>'}
 function __cwTt2Body(){if(__cwTt2Loading)return '<div class="cwtt2-empty">Загружаем данные…</div>';if(__cwTt2Error)return '<div class="cwtt2-empty">Не удалось загрузить данные</div>';if(__cwTt2View==='table'&&__cwTt2Comp==='serie_a')return '<div class="cwtt2-seriea">'+__cwTtSerieABase()+'</div>';const p=__cwTt2Cache.get(__cwTt2Key(__cwTt2Comp,__cwTt2View))||{};return __cwTt2View==='table'?(__cwTt2Comp==='coppa_italia'?__cwTt2Bracket(p):__cwTt2Standings(p)):__cwTt2Leaders(p,__cwTt2View)}
-function __cwTt2Html(){__cwTt2ApplyTheme();return '<section class="cwtt2-screen"><div class="cw81-screen-head"><div><small>STANDINGS / 2026–27</small><h2>Таблицы</h2></div><span>5 турниров</span></div>'+__cwTt2Nav()+'<div class="cwtt2-body">'+__cwTt2Body()+'</div></section>'}
+function __cwTt2Html(){__cwTt2ApplyTheme();return '<section class="cwtt2-screen"><div class="cw81-screen-head cw811-clean-title"><h2>Таблицы</h2></div>'+__cwTt2Nav()+'<div class="cwtt2-body">'+__cwTt2Body()+'</div></section>'}
 function __cwTt2MergeAssets(p,a){const m=new Map((a?.rows||[]).map(x=>[Number(x?.provider_team_id),x]));if(Array.isArray(p?.rows))p.rows=p.rows.map(r=>({...r,...(m.get(Number(r?.provider_team_id))||{}),name:r?.name||m.get(Number(r?.provider_team_id))?.name||'—'}));if(Array.isArray(p?.rounds))p.rounds=p.rounds.map(q=>({...q,matches:(q.matches||[]).map(x=>{const h=m.get(Number(x?.home?.provider_team_id))||{},w=m.get(Number(x?.away?.provider_team_id))||{};return {...x,home:{...x.home,...h,name:x?.home?.name||h.name||'—'},away:{...x.away,...w,name:x?.away?.name||w.name||'—'}}})}));return p}
 async function __cwTt2Fetch(c,v,{force=false}={}){const k=__cwTt2Key(c,v);if(!force&&__cwTt2Cache.has(k))return;if(v==='table'&&c==='serie_a')return;__cwTt2Loading=true;render();try{const a=v==='table'?(c==='coppa_italia'?'bracket':'standings'):'leaders',q=x=>fetch(__CWTT_API,{method:'POST',headers:{'content-type':'application/json','x-telegram-init-data':String(initData||'')},body:JSON.stringify({action:x,competition:c}),cache:'no-store'}).then(r=>r.json().then(j=>{if(!r.ok||!j?.ok)throw Error(j?.error||'HTTP '+r.status);return j}));let p;if(v==='table'&&c!=='serie_a'){const[d,s]=await Promise.all([q(a),q('assets').catch(()=>({rows:[]}))]);p=__cwTt2MergeAssets(d,s)}else p=await q(a);if(c!==__cwTt2Comp||v!==__cwTt2View)return;__cwTt2Cache.set(k,p);__cwTt2Error=''}catch(e){__cwTt2Error=String(e?.message||'Ошибка')}finally{__cwTt2Loading=false;render()}}
 serieA=()=>__cwTt2Html();const __cwTt2BindBase=bind;bind=function(){const o=__cwTt2BindBase();root.querySelectorAll('[data-cwtt2-comp]').forEach(b=>b.onclick=()=>{__cwTt2Comp=b.dataset.cwtt2Comp;__cwTt2ApplyTheme();render();__cwTt2Fetch(__cwTt2Comp,__cwTt2View)});root.querySelectorAll('[data-cwtt2-view]').forEach(b=>b.onclick=()=>{__cwTt2View=b.dataset.cwtt2View;render();__cwTt2Fetch(__cwTt2Comp,__cwTt2View)});return o};
@@ -5454,6 +5454,13 @@ async function __cwPerfTick(){
       if(typeof __cw47RefreshPredictorVisible==='function'&&typeof __cw31PredictorId!=='undefined'&&__cw31PredictorId)return await __cw47RefreshPredictorVisible(false);
       if(typeof __cw47RefreshRatingVisible==='function')return await __cw47RefreshRatingVisible(false);
       return false;
+    }
+    if(tab==='seriea'){
+      const c=__cwTt2Comp,v=__cwTt2View;
+      if(c==='serie_a'&&v==='table')return await refreshLive();
+      const st=__cw79TableStatus(c,v),ttl=v==='table'?__CW_PERF_TABLE_TTL:1800000;
+      if(st.promise||Date.now()-Number(st.lastAttempt||0)<(st.error?120000:ttl))return false;
+      return await __cwTt2Fetch(c,v);
     }
     if(tab==='calendar'){
       if(typeof __cwMtCompetition==='string'&&__cwMtCompetition&&__cwMtCompetition!=='serie_a')return await __cwPerfExternalLive(__cwMtCompetition);
@@ -7461,7 +7468,7 @@ function __cw76ReturnBarHtml(){return __cw76TableReturn?`<button type="button" c
 function __cw76SerieStandingsHtml(engine=__cw76ComputeLiveTable()){
   if(!engine.live)return __cw76ReturnBarHtml()+__cw76StandingsBase(__cwV10SeriePayload());
   const rs=engine.rows,legend='<div class="cwtt2-zone-legend cwtt2-zone-legend--serie"><span><i class="ucl"></i>1–4 · ЛЧ</span><span><i class="uel"></i>5 · ЛЕ</span><span><i class="uecl"></i>6 · ЛК</span><span><i class="relegation"></i>18–20 · вылет</span></div><div class="cwtt2-zone-note">LIVE-расчёт предварительный. Официальная таблица фиксируется после завершения матчей.</div>';
-  return __cw76ReturnBarHtml()+__cw76LiveRoundHtml(engine)+'<div class="cwtt2-caption cw76-live-caption"><b>Серия А · LIVE</b><span>очки и места пересчитываются по текущему счёту</span></div><div class="cwtt2-table cw76-live-table"><div class="cwtt2-head"><span>#</span><span>Команда</span><span>И</span><span>В</span><span>Н</span><span>П</span><span>РМ</span><span>О</span></div>'+rs.map(r=>{const n=Number(r.position)||0,g=Number(r.goal_difference)||0,l=Number(r.local_team_id)||0,tag=l?'button':'div',attrs=l?` type="button" data-cwtt-club="${l}"`:'';return `<${tag} class="cwtt2-standing ${__cw76ZoneClass(n)} ${r.__live?'cw76-row-live':''} ${r.__zone_changed?'cw76-zone-crossed':''} ${__cw76TableFocus.includes(l)?'cw76-focus-team':''}"${attrs} data-cw76-team="${l}"><span class="cw76-pos"><b>${n}</b>${__cw76MoveHtml(r)}</span><span class="cwtt2-team">${__cwTt2Logo(r)}<span class="cw76-team-copy"><b>${__cwTtEsc(__cwRuTeamName(r?.name||'Команда'))}</b>${__cw76LiveTeamMeta(r,engine)}</span></span><span>${Number(r.played)||0}</span><span>${Number(r.won)||0}</span><span>${Number(r.drawn)||0}</span><span>${Number(r.lost)||0}</span><span>${g>0?'+':''}${g}</span><strong class="cw76-points"><b>${Number(r.points)||0}</b>${r.__live?`<small>+${Number(r.__live_points)||0} LIVE</small>`:''}</strong></${tag}>`}).join('')+'</div>'+legend
+  return __cw76ReturnBarHtml()+__cw76LiveRoundHtml(engine)+'<div class="cwtt2-caption cw76-live-caption"><b>Серия А · LIVE</b></div><div class="cwtt2-table cw76-live-table"><div class="cwtt2-head"><span>#</span><span>Команда</span><span>И</span><span>В</span><span>Н</span><span>П</span><span>РМ</span><span>О</span></div>'+rs.map(r=>{const n=Number(r.position)||0,g=Number(r.goal_difference)||0,l=Number(r.local_team_id)||0,tag=l?'button':'div',attrs=l?` type="button" data-cwtt-club="${l}"`:'';return `<${tag} class="cwtt2-standing ${__cw76ZoneClass(n)} ${r.__live?'cw76-row-live':''} ${r.__zone_changed?'cw76-zone-crossed':''} ${__cw76TableFocus.includes(l)?'cw76-focus-team':''}"${attrs} data-cw76-team="${l}"><span class="cw76-pos"><b>${n}</b>${__cw76MoveHtml(r)}</span><span class="cwtt2-team">${__cwTt2Logo(r)}<span class="cw76-team-copy"><b>${__cwTtEsc(__cwRuTeamName(r?.name||'Команда'))}</b>${__cw76LiveTeamMeta(r,engine)}</span></span><span>${Number(r.played)||0}</span><span>${Number(r.won)||0}</span><span>${Number(r.drawn)||0}</span><span>${Number(r.lost)||0}</span><span>${g>0?'+':''}${g}</span><strong class="cw76-points"><b>${Number(r.points)||0}</b>${r.__live?`<small>+${Number(r.__live_points)||0} LIVE</small>`:''}</strong></${tag}>`}).join('')+'</div>'+legend
 }
 const __cw76StandingsBase=__cwTt2Standings;
 const __cw76TtBodyBase=__cwTt2Body;
@@ -7698,7 +7705,7 @@ function __cw79ValidTable(c,v,p){if(!p||typeof p!=='object')return false;if(v===
 __cwPerfTableFetch=function(c,v,{force=false}={}){
   if(v==='table'&&c==='serie_a')return Promise.resolve(true);
   const k=__cwTt2Key(c,v),st=__cw79TableStatus(c,v);if(st.promise)return st.promise;
-  st.busy=true;st.error='';__cw79PaintTable(c,v);
+  st.busy=true;st.error='';st.lastAttempt=Date.now();__cw79PaintTable(c,v);
   const action=v==='table'?(c==='coppa_italia'?'bracket':'standings'):'leaders',key='tt:'+c+':'+action,ttl=action==='leaders'?1800000:__CW_PERF_TABLE_TTL;
   const dataP=__cwPerfRequest(key,()=>__cwPerfJsonPost(__CWTT_API,{action,competition:c}),ttl,{force});
   const assetsP=action==='standings'?__cwPerfRequest('tt-assets:'+c,()=>__cwPerfJsonPost(__CWTT_API,{action:'assets',competition:c}),__CW_PERF_ASSETS_TTL).catch(()=>({rows:[]})):Promise.resolve({rows:[]});
@@ -7715,10 +7722,10 @@ __cwTt2Body=function(){
   const c=__cwTt2Comp,v=__cwTt2View;if(c==='serie_a'&&v==='table')return __cw79BodyBase();
   const st=__cw79TableStatus(c,v),p=__cwTt2Cache.get(__cwTt2Key(c,v));
   const has=__cw79ValidTable(c,v,p),date=Date.parse(p?.fetched_at||''),old=has&&(p?.stale||!Number.isFinite(date)||Date.now()-date>(v==='table'?300000:1800000));
-  const status=st.busy?'Обновляем…':st.error?'Не удалось обновить':old?'Данные из кэша':'Обновить';
-  const bar='<div class="cw79-data-bar" role="status"><span>'+esc(has?__cwTtUpdated(p):st.error?'Нет данных':'Данные турнира')+'</span><button type="button" data-cw79-table-refresh '+(st.busy?'disabled':'')+'>'+esc(status)+'</button></div>';
-  if(!has&&st.busy)return bar+'<div class="cwtt2-loader" role="status" aria-label="Загрузка данных"><div class="cwtt2-loader-line" aria-hidden="true"><i></i></div><span>ЗАГРУЖАЕМ ДАННЫЕ</span></div>';if(!has)return bar+'<div class="cwtt2-empty">'+esc(st.error?'Не удалось загрузить таблицу. Нажмите «Не удалось обновить», чтобы повторить.':'Нажмите «Обновить», чтобы загрузить данные.')+'</div>';
-  return bar+(st.error?'<div class="cw79-stale-note">Показана последняя доступная версия.</div>':'')+(v==='table'?(c==='coppa_italia'?__cwTt2Bracket(p):__cwTt2Standings(p)):__cwTt2Leaders(p,v))
+  const loader='<div class="cwtt2-loader" role="status" aria-label="Загрузка данных"><div class="cwtt2-loader-line" aria-hidden="true"><i></i></div><span>ЗАГРУЖАЕМ ДАННЫЕ</span></div>';
+  const retry='<div class="cw79-data-bar cw811-table-error" role="status"><span>'+esc(has?'Показана последняя доступная версия.':'Не удалось загрузить данные.')+'</span><button type="button" data-cw79-table-refresh>Повторить</button></div>';
+  if(!has)return st.error?retry:loader;
+  return (st.error?retry:p?.stale?'<div class="cw79-stale-note" role="status">Показана последняя доступная версия.</div>':'')+(v==='table'?(c==='coppa_italia'?__cwTt2Bracket(p):__cwTt2Standings(p)):__cwTt2Leaders(p,v))
 };
 root.addEventListener('click',e=>{const b=e.target.closest?.('[data-cw79-table-refresh]');if(!b)return;e.preventDefault();__cwTt2Fetch(__cwTt2Comp,__cwTt2View,{force:true})});
 const __cw79SquadBase=__cw16SquadHtml,__cw79StatsBase=__cw16StatsHtml;
@@ -7775,7 +7782,7 @@ function __cw81TournamentHub(mode){
  const marks={'serie-a':'ITA',coppa:'COPPA',champions:'UCL',europa:'UEL',conference:'UECL'};
  const subtitle={'serie-a':'Чемпионат Италии',coppa:'Национальный кубок',champions:'Главный еврокубок',europa:'Европейский турнир',conference:'Европейский турнир'};
  const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
- return '<section class="cwpred-hub cw81-hub '+(pred?'':'cwmt-hub-parity')+'"><div class="cw81-screen-head"><div><small>'+ (pred?'PREDICTIONS':'MATCHDAY')+' / 2026–27</small><h2>'+(pred?'Прогнозы':'Матчи')+'</h2></div><span>5 турниров</span></div><div class="cwpred-grid cw81-tournament-list">'+items.map(item=>'<button type="button" class="cwpred-tournament-card cw81-tournament '+(item.wide?'cwpred-tournament-card--wide':'')+'" '+(pred?'data-cwpred-competition':'data-cwmt-competition')+'="'+esc(item.key)+'" data-cwpred-theme="'+esc(item.theme)+'"><div class="cw81-tournament-mark" aria-hidden="true">'+esc(marks[item.theme]||'CIAO')+'</div><div class="cw81-tournament-copy"><span>'+esc(item.title)+'</span><small>'+esc(subtitle[item.theme]||'Сезон 2026/27')+'</small></div><i aria-hidden="true">'+arrow+'</i></button>').join('')+'</div>'+(pred?'<div class="cwpred-rules-note cw81-rules"><b>5 / 3 / 2 / 0</b><span>Очки за прогноз · дедлайн за 15 минут до матча</span></div>':'')+'</section>';
+ return '<section class="cwpred-hub cw81-hub '+(pred?'':'cwmt-hub-parity')+'"><div class="cw81-screen-head cw811-clean-title"><h2>'+(pred?'Прогнозы':'Матчи')+'</h2></div><div class="cwpred-grid cw81-tournament-list">'+items.map(item=>'<button type="button" class="cwpred-tournament-card cw81-tournament '+(item.wide?'cwpred-tournament-card--wide':'')+'" '+(pred?'data-cwpred-competition':'data-cwmt-competition')+'="'+esc(item.key)+'" data-cwpred-theme="'+esc(item.theme)+'"><div class="cw81-tournament-mark" aria-hidden="true">'+esc(marks[item.theme]||'CIAO')+'</div><div class="cw81-tournament-copy"><span>'+esc(item.title)+'</span><small>'+esc(subtitle[item.theme]||'Сезон 2026/27')+'</small></div><i aria-hidden="true">'+arrow+'</i></button>').join('')+'</div>'+(pred?'<div class="cwpred-rules-note cw81-rules"><b>5 / 3 / 2 / 0</b><span>Очки за прогноз · дедлайн за 15 минут до матча</span></div>':'')+'</section>';
 }
 __cwPredHubHtml=function(){return __cw81TournamentHub('pred')};
 __cwMtHubHtml=function(){return __cw81TournamentHub('matches')};
@@ -9113,6 +9120,13 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 #ciao-miniapp-root[data-cw-design="80"] .cw18-notify-row{padding:14px 0!important}
 #ciao-miniapp-root[data-cw-design="80"] .cw18-mini-switch.on{box-shadow:0 4px 14px rgba(49,80,255,.22)!important}
 @media(max-width:360px){#ciao-miniapp-root[data-cw-design="80"] .nav-inner{gap:1px!important;padding:2px!important}#ciao-miniapp-root[data-cw-design="80"] .nav .nav-label{font-size:8px!important}#ciao-miniapp-root[data-cw-design="80"] .cw81-tournament-copy span{font-size:13px!important}#ciao-miniapp-root[data-cw-design="80"] .cw81-tournament-mark{width:44px;height:44px;flex-basis:44px;font-size:10px}#ciao-miniapp-root[data-cw-design="80"] .cw38-profile2-grid span{font-size:9px!important}#ciao-miniapp-root[data-cw-design="80"] .cw38-profile2-grid b{font-size:18px!important}}
+</style>
+<style id="ciao-v811-clean-tables">
+/* 81.1: clean page headings and unobtrusive table loading. */
+#ciao-miniapp-root[data-cw-design="80"] .cw81-screen-head.cw811-clean-title{margin:4px 0 14px;padding:2px 2px 0;align-items:center}
+#ciao-miniapp-root[data-cw-design="80"] .cw811-table-error{margin:8px 0;gap:8px;border:1px solid rgba(233,196,119,.18);background:rgba(233,196,119,.05);border-radius:12px;padding:8px 10px;color:#e5c785}
+#ciao-miniapp-root[data-cw-design="80"] .cw811-table-error button{min-height:36px!important;flex-shrink:0;padding:6px 12px!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw76-live-caption{justify-content:flex-start!important}
 </style>
 </body>
 </html>
