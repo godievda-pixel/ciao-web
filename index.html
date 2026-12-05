@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#091BBD">
-<meta name="ciao-build" content="ciao-web-v82-2-20261206">
+<meta name="ciao-build" content="ciao-web-v83-20261206">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3765,7 +3765,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     try{await __cwNotifRouteFromUrl()}catch(_e){}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
-  const __CW22_BUILD='ciao-web-v82-2-20261206';
+  const __CW22_BUILD='ciao-web-v83-20261206';
   const __CW22_VIEW_KEY='ciao:v22:view';
   const __CW22_VIEW_MAX_AGE=6*60*60*1000;
   const __cw22SeenIncidents=new Map();
@@ -5244,8 +5244,8 @@ try{
     const metric=v==='scorers'?'goals':v==='assists'?'assists':'goal_contributions';
     const rows=(Array.isArray(p?.rows)?p.rows.slice():[]).filter(x=>(Number(x?.[metric])||0)>0).sort((a,b)=>(Number(b?.[metric])||0)-(Number(a?.[metric])||0)||String(a?.name||'').localeCompare(String(b?.name||''),'ru')).slice(0,100);
     if(!rows.length)return '<div class="cwtt2-empty">Статистика игроков пока недоступна</div>';
-    const isGA=v==='ga';
-    return '<div class="cwtt2-caption"><b>'+__cwTtEsc(__cwTt2Label(__CWTT2_VIEWS,v))+'</b><span>'+__cwTtEsc(__cwTt2Label(__CWTT2_COMPS,__cwTt2Comp))+'</span></div><div class="cwtt2-leaders">'+rows.map((x,i)=>'<div class="cwtt2-leader '+(isGA?'':'cwtt2-leader--simple')+'"><span>'+(i+1)+'</span>'+__cwTt2Logo(x)+'<span class="cwtt2-player"><b>'+__cwTtEsc(x?.name||'Игрок')+'</b><small>'+__cwTtEsc(__cwRuTeamName(x?.team_name||'—'))+'</small></span>'+(isGA?'<span>'+Number(x?.goals||0)+'+'+Number(x?.assists||0)+'</span>':'')+'<strong>'+Number(x?.[metric]||0)+'</strong></div>').join('')+'</div>';
+    const isGA=v==='ga',label=v==='scorers'?'Голы':v==='assists'?'Ассисты':'Г+П';
+    return '<div class="cwtt2-caption"><b>'+__cwTtEsc(__cwTt2Label(__CWTT2_VIEWS,v))+'</b><span>'+__cwTtEsc(__cwTt2Label(__CWTT2_COMPS,__cwTt2Comp))+'</span></div><div class="cwtt2-leaders cw83-leaders" data-view="'+v+'"><div class="cw83-leader-head"><span>№</span><span class="cw83-player-heading">Игрок</span>'+(isGA?'<span>Голы</span><span>Пасы</span>':'')+'<span>'+label+'</span></div>'+rows.map((x,i)=>'<div class="cwtt2-leader '+(isGA?'':'cwtt2-leader--simple')+'"><span class="cw83-rank">'+(i+1)+'</span><span class="cw83-player-cell"><span class="cw83-crest">'+__cwTt2Logo({...x,name:x?.team_name||x?.name})+'</span><span class="cwtt2-player"><b>'+__cwTtEsc(x?.name||'Игрок')+'</b><small>'+__cwTtEsc(__cwRuTeamName(x?.team_name||'—'))+'</small></span></span>'+(isGA?'<span class="cw83-stat">'+Number(x?.goals||0)+'</span><span class="cw83-stat">'+Number(x?.assists||0)+'</span>':'')+'<strong class="cw83-total">'+Number(x?.[metric]||0)+'</strong></div>').join('')+'</div>';
   };
 }catch(_e){}
 
@@ -9163,5 +9163,47 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 #ciao-miniapp-root[data-cw-design="80"] .cw81-tournament.cwpred-tournament-card--wide{min-height:88px!important}
 </style>
 
+
+<style id="ciao-v83-statistics-layout">
+/* Identical column tracks for headings and rows; compact screens keep numerical columns in view. */
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-body{min-width:0}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-caption{padding:0 2px 10px!important;align-items:center!important;gap:8px}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-caption b{font:800 13px/1.35 var(--ds-body)!important;color:var(--ds-text)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-caption span{font:650 10px/1.3 var(--ds-body)!important;color:var(--ds-muted)!important;text-align:right}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-table,.cw83-leaders){box-sizing:border-box!important;width:100%!important;min-width:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important;overflow:hidden!important;padding:5px!important;border-radius:18px!important;border:1px solid var(--ds-line)!important;background:linear-gradient(155deg,#151f37,#0d162a)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-table{--cw83-table-cols:22px minmax(0,1fr) repeat(4,22px) 32px 28px}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw83-leaders{--cw83-player-cols:26px minmax(0,1fr) 44px}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw83-leaders[data-view="ga"]{--cw83-player-cols:24px minmax(0,1fr) 32px 32px 36px}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-head,.cwtt2-standing,.cw83-leader-head,.cw83-leaders .cwtt2-leader){display:grid!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;gap:4px!important;align-items:center!important;padding:0 8px!important;margin:0!important;text-align:center!important;border:0!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-head,.cwtt2-standing){grid-template-columns:var(--cw83-table-cols)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cw83-leader-head,.cw83-leaders .cwtt2-leader){grid-template-columns:var(--cw83-player-cols)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-head,.cw83-leader-head){min-height:32px!important;background:transparent!important;color:var(--ds-muted)!important;font:700 10px/1.2 var(--ds-body)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-head>span:nth-child(2),.cw83-player-heading){text-align:left!important;padding-left:2px!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-standing,.cw83-leaders .cwtt2-leader){min-height:52px!important;border-radius:10px!important;background:rgba(255,255,255,.025)!important;box-shadow:none!important;border-bottom:1px solid rgba(163,183,233,.09)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw76-live-table .cwtt2-standing{min-height:54px!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-standing>span,.cwtt2-standing>strong,.cw83-rank,.cw83-stat,.cw83-total){font:750 11px/1.2 var(--ds-body)!important;font-variant-numeric:tabular-nums!important;min-width:0!important;text-align:center!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-standing>strong,.cw83-total){color:var(--ds-local,#8fb0ff)!important;font-weight:900!important;font-size:14px!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw76-points>b{font:900 13px/1.2 var(--ds-body)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-team{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;text-align:left!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-team b{font:800 12px/1.25 var(--ds-body)!important;text-align:left!important;min-width:0!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw76-team-live{font-size:8px!important;line-height:1.2!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw83-player-cell{display:flex;align-items:center;gap:8px;min-width:0;text-align:left}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw83-crest{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;min-width:0}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw83-crest .cwtt2-logo{width:24px!important;height:24px!important;object-fit:contain}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-player{display:grid!important;gap:3px!important;min-width:0!important;text-align:left!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-player b{font:800 13px/1.25 var(--ds-body)!important;color:var(--ds-text)!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-player small{font:650 10px/1.2 var(--ds-body)!important;color:var(--ds-muted)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw83-leaders .cwtt2-leader{padding-block:7px!important}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw83-leaders .cw83-rank{color:var(--ds-muted)!important}
+@media(max-width:390px){
+ #ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-table{--cw83-table-cols:18px minmax(0,1fr) repeat(4,19px) 27px 24px}
+ #ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen :is(.cwtt2-head,.cwtt2-standing,.cw83-leader-head,.cw83-leaders .cwtt2-leader){gap:3px!important;padding-inline:5px!important}
+ #ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-team{gap:4px!important}
+ #ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-team b{font-size:11px!important}
+ #ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-team :is(.cwtt2-logo,.cwtt2-logo-fallback){width:20px!important;height:20px!important;flex-basis:20px!important}
+ #ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw83-leaders[data-view="ga"]{--cw83-player-cols:20px minmax(0,1fr) 29px 29px 30px}
+ #ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw83-leaders[data-view="ga"] .cwtt2-player b{font-size:12px!important}
+}
+</style>
 </body>
 </html>
