@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#091BBD">
-<meta name="ciao-build" content="ciao-web-v78-20261205">
+<meta name="ciao-build" content="ciao-web-v78-1-20261205">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Ciao, Web!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
 <!-- Ciao Pronostici v7 — detach Mini App from Tilda rendering lifecycle -->
 <style>
 html,body{
@@ -3154,9 +3154,9 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
   function __cw20LineupsHtml(d){return __cw20PrevMatchTabContent(d,'lineups')}
   function __cw20PlayerNameMap(d){const l=d?.lineups?.lineups||{},m=new Map();for(const side of ['home','away'])for(const p of [...(l?.[side]?.players||[]),...(l?.[side]?.substitutes||[])])m.set(Number(p.id),{name:p.short_name||p.name,team:l?.[side]?.team_name||d?.match?.[side]?.name,team_id:Number(l?.[side]?.team_id)});return m}
   function __cw20PlayersHtml(d){
-    const arr=Array.isArray(d?.player_stats?.player_stats)?d.player_stats.player_stats:[],names=__cw20PlayerNameMap(d),rows=arr.filter(p=>p.rating!=null||Number(p.minutes_played)>0).slice().sort((a,b)=>{const ar=Number(a.rating),br=Number(b.rating);if(Number.isFinite(ar)||Number.isFinite(br))return (Number.isFinite(br)?br:-1)-(Number.isFinite(ar)?ar:-1);return Number(b.minutes_played||0)-Number(a.minutes_played||0)});
+    const arr=Array.isArray(d?.player_stats?.player_stats)?d.player_stats.player_stats:[],names=__cw20PlayerNameMap(d),rows=arr.filter(p=>p.rating!=null||Number(p.minutes_played)>0).slice().sort((a,b)=>{const ar=a.rating==null?NaN:Number(a.rating),br=b.rating==null?NaN:Number(b.rating);if(Number.isFinite(ar)||Number.isFinite(br))return (Number.isFinite(br)?br:-1)-(Number.isFinite(ar)?ar:-1);return Number(b.minutes_played||0)-Number(a.minutes_played||0)});
     if(!rows.length)return '<div class="empty">Оценки игроков пока недоступны</div>';
-    return `<section class="mc-section"><div class="mc-section-head"><div class="mc-section-title">Игроки</div><div class="mc-section-note">оценки и ключевые показатели</div></div><div class="cw20-player-list">${rows.map(p=>{const n=names.get(Number(p.player_id))||{},rating=Number(p.rating),meta=[['⚽',p.goals],['A',p.goal_assist],['xG',p.expected_goals],['xA',p.expected_assists],['Уд',p.total_shots],['КП',p.key_pass],['Мин',p.minutes_played]].filter(x=>x[1]!=null&&Number(x[1])!==0).map(([k,v])=>`<span>${k} ${typeof v==='number'&&!Number.isInteger(v)?Number(v).toFixed(2):v}</span>`).join('');return `<div class="cw20-player-row"><div class="cw20-player-main"><div class="cw20-player-name"><b>${esc(n.name||`Игрок ${p.player_id}`)}</b></div><div class="cw20-player-team">${esc(n.team||'')}</div><div class="cw20-player-meta">${meta||'<span>без дополнительных данных</span>'}</div></div><div class="cw20-player-rating ${Number.isFinite(rating)?'':'empty'}">${Number.isFinite(rating)?rating.toFixed(1):'—'}</div></div>`}).join('')}</div></section>`;
+    return `<section class="mc-section"><div class="mc-section-head"><div class="mc-section-title">Игроки</div><div class="mc-section-note">оценки и ключевые показатели</div></div><div class="cw20-player-list">${rows.map(p=>{const n=names.get(Number(p.player_id))||{},rating=p.rating==null?NaN:Number(p.rating),meta=[['⚽',p.goals],['A',p.goal_assist],['xG',p.expected_goals],['xA',p.expected_assists],['Уд',p.total_shots],['КП',p.key_pass],['Мин',p.minutes_played]].filter(x=>x[1]!=null&&Number(x[1])!==0).map(([k,v])=>`<span>${k} ${typeof v==='number'&&!Number.isInteger(v)?Number(v).toFixed(2):v}</span>`).join('');return `<div class="cw20-player-row"><div class="cw20-player-main"><div class="cw20-player-name"><b>${esc(n.name||`Игрок ${p.player_id}`)}</b></div><div class="cw20-player-team">${esc(n.team||'')}</div><div class="cw20-player-meta">${meta||'<span>без дополнительных данных</span>'}</div></div><div class="cw20-player-rating ${Number.isFinite(rating)?'':'empty'}">${Number.isFinite(rating)?rating.toFixed(1):'—'}</div></div>`}).join('')}</div></section>`;
   }
 
   const __cw20PrevMatchTabContent=matchTabContent;
@@ -3765,7 +3765,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     try{await __cwNotifRouteFromUrl()}catch(_e){}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
-  const __CW22_BUILD='ciao-web-v78-20261205';
+  const __CW22_BUILD='ciao-web-v78-1-20261205';
   const __CW22_VIEW_KEY='ciao:v22:view';
   const __CW22_VIEW_MAX_AGE=6*60*60*1000;
   const __cw22SeenIncidents=new Map();
@@ -5767,7 +5767,7 @@ matchTabContent=function(d,key=matchCenterTab){const base=__cw38MatchTabContentB
 function __cw38PatchOverviewExtras(){if(!main||matchCenterTab!=='overview'||!matchData)return;let fin=main.querySelector('[data-cw38-finished]');const html=__cw38FinishedHtml(matchData);if(html&&!fin){main.querySelector('[data-mc-tab-content]')?.insertAdjacentHTML('afterbegin',html)}else if(!html&&fin)fin.remove();__cw38PatchH2H()}
 try{const __cw38PatchOverviewBase=__cw2015PatchOverview;__cw2015PatchOverview=function(d){const r=__cw38PatchOverviewBase(d);__cw38PatchOverviewExtras();return r}}catch(_e){}
 
-function __cw38MatchCacheKey(id,source){return __CW38_MATCH_CACHE_PREFIX+String(source||'serie_a')+':'+String(Number(id)||0)}
+function __cw38MatchCacheKey(id,source){const key=__CW38_MATCH_CACHE_PREFIX+String(source||'serie_a')+':'+String(Number(id)||0);return __cw78AccountKey(key)||key+':anonymous'}
 function __cw38ReadMatchCache(id,source){try{const x=JSON.parse(sessionStorage.getItem(__cw38MatchCacheKey(id,source))||'null');if(!x?.data||Date.now()-Number(x.at||0)>__CW38_MATCH_CACHE_MS)return null;return x.data}catch(_e){return null}}
 function __cw38WriteMatchCache(d,source=matchViewSource){const id=Number(d?.match?.id||matchViewId)||0;if(!id)return;try{sessionStorage.setItem(__cw38MatchCacheKey(id,source),JSON.stringify({at:Date.now(),data:d}))}catch(_e){}}
 
@@ -6581,12 +6581,12 @@ try{
 
 async function __cw62EnterHomeAtomic(){
   if(__cw62HomeAtomicBusy||__cw26HomeEntryBusy)return false;__cw62HomeAtomicBusy=true;__cw26HomeEntryBusy=true;
-  matchViewId=null;matchData=null;root.classList.remove('match-center-open');tab='predict';const keptDraft=new Map(draft),snap=__cw62HomeSnapshotRead();if(snap)__cw62HomeSnapshotApply(snap);try{render()}catch(_e){}
+  matchViewId=null;matchData=null;root.classList.remove('match-center-open');tab='predict';const snap=!S?__cw62HomeSnapshotRead():null;if(snap)__cw62HomeSnapshotApply(snap);try{render()}catch(_e){}const initialState=S,initialRound=selectedRound;
   try{
-    const stateP=api({action:'state',round:S?.selected_round});const extP=Promise.resolve().then(()=>__cwHomeLoadExternal()).catch(()=>false);const next=await stateP;S=next;selectedRound=next?.selected_round;draft.clear();for(const [k,v] of keptDraft)draft.set(k,v);
-    const ratingP=typeof __cw52SyncCanonicalRating==='function'?Promise.resolve(__cw52SyncCanonicalRating(true)).catch(()=>false):Promise.resolve(false);await Promise.allSettled([extP,ratingP]);
-    try{__cwPerfWriteWarmState(S)}catch(_e){}__cw62HomeSnapshotWrite();render();setTimeout(()=>__cw62PrefetchFavoriteClub(),0);return true
-  }catch(e){for(const [k,v] of keptDraft)draft.set(k,v);try{toast(e?.message||'Не удалось обновить Главную')}catch(_e){}return false}
+    const stateP=api({action:'state',round:S?.selected_round});const extP=Promise.resolve().then(()=>__cwHomeLoadExternal()).catch(()=>false);const next=await stateP;if(S===initialState&&selectedRound===initialRound){S=next;selectedRound=next?.selected_round;try{__cwPerfWriteWarmState(S)}catch(_e){}root.removeAttribute('data-cw-perf-warm');if(tab==='predict'&&!matchViewId&&!clubViewId)render()}
+    const ratingP=typeof __cw52SyncCanonicalRating==='function'?Promise.resolve(__cw52SyncCanonicalRating(false)).catch(()=>false):Promise.resolve(false);await Promise.allSettled([extP,ratingP]);
+    __cw62HomeSnapshotWrite();if(tab==='predict'&&!matchViewId&&!clubViewId){render();setTimeout(()=>__cw62PrefetchFavoriteClub(),0)}return true
+  }catch(e){if(tab==='predict'&&!matchViewId&&!clubViewId)try{toast(e?.message||'Не удалось обновить Главную')}catch(_e){}return false}
   finally{__cw26HomeEntryBusy=false;__cw62HomeAtomicBusy=false}
 }
 __cw26EnterHomeFresh=__cw62EnterHomeAtomic;
@@ -7111,12 +7111,13 @@ function __cw73SyncNotifCenter(){
   root.querySelectorAll('.cw-notif-unread').forEach(el=>{el.textContent=unread?String(unread):'→';el.classList.toggle('show',!!unread)})
 }
 try{__cw72SyncNotifCenter=__cw73SyncNotifCenter}catch(_e){}
+let __cw78MarkAllBusy=false;const __cw78NotifPending=new Set();
 __cwNotifMarkAll=async function(){
-  try{await __cw72WithTimeout(__cw18Post({action:'notification_mark_all_read'}),8000,'notification_mark_all_timeout');if(__cwNotifCenterData){__cwNotifCenterData.events=(__cwNotifCenterData.events||[]).map(x=>({...x,read_at:x.read_at||new Date().toISOString()}));__cwNotifCenterData.unread_count=0}S.notification_unread_count=0;if(S.user)S.user.notification_unread_count=0;__cw73SyncNotifCenter()}catch(e){try{toast(e?.message||'Не удалось обновить уведомления')}catch(_e){}}
+  if(__cw78MarkAllBusy||__cw78NotifPending.size)return;__cw78MarkAllBusy=true;try{await __cw72WithTimeout(__cw18Post({action:'notification_mark_all_read'}),8000,'notification_mark_all_timeout');if(__cwNotifCenterData){__cwNotifCenterData.events=(__cwNotifCenterData.events||[]).map(x=>({...x,read_at:x.read_at||new Date().toISOString()}));__cwNotifCenterData.unread_count=0}S.notification_unread_count=0;if(S.user)S.user.notification_unread_count=0;__cw73SyncNotifCenter()}catch(e){try{toast(e?.message||'Не удалось обновить уведомления')}catch(_e){}}finally{__cw78MarkAllBusy=false}
 };
 try{
   const __cw73NotifEventOpen=__cwNotifOpenEvent;
-  __cwNotifEventClick=async function(id){const event=(__cwNotifCenterData?.events||[]).find(x=>Number(x.id)===Number(id));if(!event)return;try{if(!event.read_at){await __cw72WithTimeout(__cw18Post({action:'notification_mark_read',event_id:Number(id)}),8000,'notification_mark_read_timeout');event.read_at=new Date().toISOString();const n=Math.max(0,(Number(__cwNotifCenterData?.unread_count)||0)-1);if(__cwNotifCenterData)__cwNotifCenterData.unread_count=n;S.notification_unread_count=n;if(S.user)S.user.notification_unread_count=n;__cw73SyncNotifCenter()}}catch(_e){}return await __cw73NotifEventOpen(event)};
+  __cwNotifEventClick=async function(id){id=Number(id);const event=(__cwNotifCenterData?.events||[]).find(x=>Number(x.id)===id);if(!event||__cw78MarkAllBusy||__cw78NotifPending.has(id))return;__cw78NotifPending.add(id);try{if(!event.read_at){await __cw72WithTimeout(__cw18Post({action:'notification_mark_read',event_id:Number(id)}),8000,'notification_mark_read_timeout');event.read_at=new Date().toISOString();const n=Math.max(0,(Number(__cwNotifCenterData?.unread_count)||0)-1);if(__cwNotifCenterData)__cwNotifCenterData.unread_count=n;S.notification_unread_count=n;if(S.user)S.user.notification_unread_count=n;__cw73SyncNotifCenter()}}catch(_e){}try{return await __cw73NotifEventOpen(event)}finally{__cw78NotifPending.delete(id)}};
 }catch(_e){}
 try{__cw73RememberComplete(__cw73ViewKey())}catch(_e){}
 /* /ciao-v73-stability-kernel */
@@ -7524,7 +7525,7 @@ try{requestAnimationFrame(()=>{__cw76PatchLiveTable();__cw76PatchMatchImpact()})
 let __cw77TableMode='live';
 try{const x=sessionStorage.getItem('ciao:cw77:table-mode');if(x==='official'||x==='live')__cw77TableMode=x}catch(_e){}
 const __cw77WarmCache=new Map(),__cw77ScoreState=new Map();
-let __cw77WarmObserver=null,__cw77SwipeStart=null;const __cw78ObservedTargets=new WeakSet();
+let __cw77WarmObserver=null,__cw77SwipeStart=null;const __cw78ObservedTargets=new WeakSet(),__cw78ActiveTargets=new Set();
 
 /* Overview regression fix: metadata-only arrivals must repaint Form / stadium / referee. */
 function __cw77PatchOverviewMeta(prev,next,key=matchCenterTab){
@@ -7606,8 +7607,9 @@ function __cw77WarmMatchLocal(id,source='serie_a'){
 }
 function __cw77ObserveWarmTargets(){
   if(typeof IntersectionObserver==='undefined'||!main)return false;
-  if(!__cw77WarmObserver)__cw77WarmObserver=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;const el=e.target,id=Number(el?.dataset?.cw76LiveMatch??el?.dataset?.cw38HomeMatch??el?.dataset?.mid)||0,src=String(el?.dataset?.cw38HomeSource||'serie_a');if(id)__cw77WarmMatchLocal(id,src);__cw77WarmObserver.unobserve(el)}},{root:main,rootMargin:'220px 0px'});
-  for(const el of main.querySelectorAll('[data-cw76-live-match],[data-cw38-home-match],.match[data-mid],.mine-match[data-mid]'))if(!__cw78ObservedTargets.has(el)){__cw78ObservedTargets.add(el);__cw77WarmObserver.observe(el)}return true
+  if(__cw77WarmObserver)for(const el of __cw78ActiveTargets){if(!main.contains(el)){__cw77WarmObserver.unobserve(el);__cw78ActiveTargets.delete(el);__cw78ObservedTargets.delete(el)}}
+  if(!__cw77WarmObserver)__cw77WarmObserver=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;const el=e.target,id=Number(el?.dataset?.cw76LiveMatch??el?.dataset?.cw38HomeMatch??el?.dataset?.mid)||0,src=String(el?.dataset?.cw38HomeSource||'serie_a');if(id)__cw77WarmMatchLocal(id,src);__cw77WarmObserver.unobserve(el);__cw78ActiveTargets.delete(el)}},{root:main,rootMargin:'220px 0px'});
+  for(const el of main.querySelectorAll('[data-cw76-live-match],[data-cw38-home-match],.match[data-mid],.mine-match[data-mid]'))if(!__cw78ObservedTargets.has(el)){__cw78ObservedTargets.add(el);__cw78ActiveTargets.add(el);__cw77WarmObserver.observe(el)}return true
 }
 try{const __cw77OpenMatchBase=openMatchCenter;openMatchCenter=async function(id,source=matchViewSource){const mid=Number(id),src=String(source||matchViewSource||'serie_a'),warm=__cw77WarmCache.get(`${src}:${mid}`);if(warm?.data){try{const env=__cw75CacheEnvelope?.(mid,src);if(!env?.data)sessionStorage.setItem(__cw38MatchCacheKey(mid,src),JSON.stringify({at:warm.at,data:warm.data,cw75:{volatile_at:0,sections:{}}}))}catch(_e){}}return await __cw77OpenMatchBase(mid,src)}}catch(_e){}
 
