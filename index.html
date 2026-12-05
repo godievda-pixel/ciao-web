@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#091BBD">
-<meta name="ciao-build" content="ciao-web-v80-20261205">
+<meta name="ciao-build" content="ciao-web-v80-1-20261205">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -2929,8 +2929,8 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
   };
   clubProfileHtml=function(d){
     const t=d?.team||__cw16TeamById(clubViewId)||{},sa=d?.serie_a||{},r=d?.overview?.record||{},scope=String(d?.scope||clubViewScope||'overall'),pos=Number(sa?.position)||0,points=Number(sa?.points)||0,played=Number(r?.played)||0;
-    const stats=scope==='serie_a'?`<div><span>Место</span><b>${pos?`${pos}-е`:'—'}</b></div><div><span>Очки</span><b>${points}</b><small>${__cw11Plural(points,'очко','очка','очков')}</small></div><div><span>Матчи</span><b>${played}</b><small>${__cw11Plural(played,'матч','матча','матчей')}</small></div>`:`<div><span>Матчи</span><b>${played}</b></div><div><span>В</span><b>${Number(r.won)||0}</b></div><div><span>Н</span><b>${Number(r.drawn)||0}</b></div><div><span>П</span><b>${Number(r.lost)||0}</b></div><div><span>Голы</span><b>${Number(r.goals_for)||0}:${Number(r.goals_against)||0}</b></div>`;
-    return `<div class="cw16-club-shell cw17-club-shell cw23-club-shell cw42-no-overview-tab cw42-club-scope-${esc(scope)}" style="${__cw17AccentStyle(t)}"><div class="cw16-club-toolbar"><button type="button" class="cw16-club-back" id="cw16ClubBack" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="cw16-club-toolbar-title">Профиль клуба</div><span class="cw16-club-toolbar-spacer"></span></div><div class="cw16-club-hero cw17-club-hero cw23-club-hero" data-cw42-club-overview role="button" tabindex="0" aria-label="Открыть обзор клуба"><div class="cw16-club-hero-main"><div class="cw16-club-crest">${teamLogoHtml(t,'cw16-team-logo')}</div><div class="cw17-club-identity"><div class="cw16-club-name">${esc(t.name||'Клуб')}</div><div class="cw16-club-season">${esc(d?.season_label||sa.season_label||'Текущий сезон')}</div><div class="cw23-scope-kicker">${esc(__cw23ScopeLabel(d))}</div></div></div><div class="cw17-hero-stats cw23-hero-stats ${scope==='serie_a'?'serie':''}">${stats}</div></div>${__cw23ScopeHtml(d)}<div class="cw16-club-tabs cw17-sticky-tabs cw23-club-tabs" role="tablist">${(scope==='overall'?__cw16ClubTabs.filter(([k])=>k!=='overview'):__cw16ClubTabs.filter(([k])=>k!=='overview'&&k!=='squad')).map(([k,l])=>`<button type="button" class="cw16-club-tab ${clubViewTab===k?'active':''}" data-club-tab="${k}" role="tab" aria-selected="${clubViewTab===k?'true':'false'}">${l}</button>`).join('')}</div><div data-club-content>${__cw16ClubTabContent(d)}</div></div>`;
+     const stats=scope==='serie_a'?`<div><span>Место</span><b>${pos?`${pos}-е`:'—'}</b></div><div><span>Очки</span><b>${sa?.points!=null?esc(sa.points):'—'}</b></div>`:'';
+    return `<div class="cw16-club-shell cw17-club-shell cw23-club-shell cw42-no-overview-tab cw42-club-scope-${esc(scope)}" style="${__cw17AccentStyle(t)}"><div class="cw16-club-toolbar"><button type="button" class="cw16-club-back" id="cw16ClubBack" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="cw16-club-toolbar-title">Профиль клуба</div><span class="cw16-club-toolbar-spacer"></span></div><div class="cw16-club-hero cw17-club-hero cw23-club-hero" data-cw42-club-overview role="button" tabindex="0" aria-label="Открыть обзор клуба"><div class="cw16-club-hero-main"><div class="cw16-club-crest">${teamLogoHtml(t,'cw16-team-logo')}</div><div class="cw17-club-identity"><div class="cw16-club-name">${esc(t.name||'Клуб')}</div><div class="cw16-club-season">${esc(d?.season_label||sa.season_label||'Текущий сезон')}</div><div class="cw23-scope-kicker">${esc(__cw23ScopeLabel(d))}</div></div></div>${stats?`<div class="cw17-hero-stats cw23-hero-stats serie cw801-hero-rank">${stats}</div>`:''}</div>${__cw23ScopeHtml(d)}<div class="cw16-club-tabs cw17-sticky-tabs cw23-club-tabs" role="tablist">${(scope==='overall'?__cw16ClubTabs.filter(([k])=>k!=='overview'):__cw16ClubTabs.filter(([k])=>k!=='overview'&&k!=='squad')).map(([k,l])=>`<button type="button" class="cw16-club-tab ${clubViewTab===k?'active':''}" data-club-tab="${k}" role="tab" aria-selected="${clubViewTab===k?'true':'false'}">${l}</button>`).join('')}</div><div data-club-content>${__cw16ClubTabContent(d)}</div></div>`;
   };
   const __cw17BaseRefreshLive=refreshLive;
   refreshLive=async function(){if(clubViewId)return;return await __cw17BaseRefreshLive()};
@@ -3765,7 +3765,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     try{await __cwNotifRouteFromUrl()}catch(_e){}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
-  const __CW22_BUILD='ciao-web-v80-20261205';
+  const __CW22_BUILD='ciao-web-v80-1-20261205';
   const __CW22_VIEW_KEY='ciao:v22:view';
   const __CW22_VIEW_MAX_AGE=6*60*60*1000;
   const __cw22SeenIncidents=new Map();
@@ -8901,6 +8901,42 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 @media(max-width:360px){#ciao-miniapp-root[data-cw-design="80"] .nav .nav-label{font-size:8px!important}#ciao-miniapp-root[data-cw-design="80"] .nav-inner{gap:1px!important}#ciao-miniapp-root[data-cw-design="80"] .section-title h3{font-size:13px!important}#ciao-miniapp-root[data-cw-design="80"] .cwtt2-nav-btn{font-size:10px!important}}
 @media(prefers-reduced-motion:reduce){#ciao-miniapp-root[data-cw-design="80"] *,#ciao-miniapp-root[data-cw-design="80"] *::before,#ciao-miniapp-root[data-cw-design="80"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+</style>
+<style id="ciao-design-system-v80-1-club">
+/* v80.1: actual club profile composition, targeted legacy-specificity cleanup. */
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .content{background:var(--ds-bg)!important;scroll-padding-top:62px!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-toolbar{top:0!important;min-height:48px!important;padding:3px 4px!important;margin:0 0 6px!important;background:var(--ds-bg)!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-toolbar::before,#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-toolbar::after{display:none!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-toolbar-title{font:800 13px/1.3 var(--ds-body)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ds-text)!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-back{width:44px!important;height:44px!important;background:var(--ds-surface)!important;background-image:none!important;border:1px solid var(--ds-line)!important;border-radius:12px!important;box-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw19-freshness{font:600 10px/1.4 var(--ds-body)!important;color:var(--ds-muted)!important;margin:0 0 8px!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-club-hero{background:var(--ds-surface)!important;background-image:none!important;box-shadow:none!important;border:1px solid var(--ds-line)!important;border-left:3px solid var(--club-accent-light,var(--ds-accent))!important;border-radius:var(--ds-radius-lg)!important;padding:var(--ds-space-4)!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-club-hero::before,#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-club-hero::after{display:none!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-crest{background:var(--ds-raised)!important;box-shadow:none!important;border:1px solid var(--ds-line)!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-name{font:850 23px/1.15 var(--ds-body)!important;letter-spacing:-.04em!important;color:var(--ds-text)!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-season,#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-scope-kicker{font:750 11px/1.4 var(--ds-body)!important;letter-spacing:0!important;text-transform:none!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw801-hero-rank{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:12px!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw801-hero-rank>div{background:var(--ds-raised)!important;box-shadow:none!important;border:1px solid var(--ds-line)!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw801-hero-rank span{font-size:11px!important;color:var(--ds-muted)!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw801-hero-rank b{font:850 20px/1.2 var(--ds-body)!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-scope-strip.cw71-club-scope-premium{background:var(--ds-inset)!important;background-image:none!important;border:1px solid var(--ds-line)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:14px!important;padding:4px!important;gap:3px!important;margin:10px 0 12px!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-scope-strip.cw71-club-scope-premium button{font:800 11px/1.2 var(--ds-body)!important;min-height:44px!important;padding:4px 3px!important;color:var(--ds-muted)!important;white-space:normal!important;text-overflow:clip!important;border-radius:10px!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-scope-strip.cw71-club-scope-premium button.active{background:var(--ds-raised)!important;background-image:none!important;color:#fff!important;box-shadow:inset 0 -2px 0 var(--club-accent-light,var(--ds-accent))!important;text-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-scope-strip.cw71-club-scope-premium button.active::before{display:none!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-section-title{font:850 16px/1.3 var(--ds-body)!important;text-transform:none!important;letter-spacing:-.025em!important;color:var(--ds-text)!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-section-note{font:650 11px/1.4 var(--ds-body)!important;color:var(--ds-muted)!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-section{padding:14px!important;box-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-season-metrics{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-season-metrics>div{background:var(--ds-raised)!important;border:1px solid var(--ds-line)!important;padding:10px 3px!important;border-radius:12px!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-season-metrics>div.goals{padding:10px 12px!important;align-items:center!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-season-metrics span{font:700 10px/1.3 var(--ds-body)!important;letter-spacing:0!important;color:var(--ds-muted)!important;text-transform:none!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-season-metrics b{font:850 20px/1.15 var(--ds-body)!important;font-variant-numeric:tabular-nums!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-season-metrics small{font-size:11px!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-form i{width:32px!important;height:32px!important;font:850 13px/1 var(--ds-body)!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-match-card{background:var(--ds-inset)!important;background-image:none!important;border:1px solid var(--ds-line)!important;box-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-comp-badge{font-size:10px!important;text-transform:none!important;letter-spacing:0!important}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw71-all-matches-action button{background:var(--ds-raised)!important;background-image:none!important;box-shadow:none!important;font:800 13px/1.3 var(--ds-body)!important;border:1px solid var(--ds-line)!important}
+@media(max-width:360px){#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-scope-strip.cw71-club-scope-premium button{font-size:10px!important}#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-season-metrics span{font-size:9px!important}#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw23-season-metrics b{font-size:18px!important}}
 </style>
 </body>
 </html>
