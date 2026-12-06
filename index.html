@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#070D20">
-<meta name="ciao-build" content="ciao-web-v85-22-20261206">
+<meta name="ciao-build" content="ciao-web-v85-23-20261206">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -10427,5 +10427,109 @@ html,body{background:#080F2B!important}
  #ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-shell .cw16-club-toolbar-title{font-size:10px!important}
 }
 </style>
+
+<style id="ciao-v8523-ios-scroll-viewport">
+/* iOS WebView: a full-height document and one scroll surface, not nested fixed layers. */
+html.cw8523-ios,html.cw8523-ios body.ciao-pronostici-page{
+ position:relative!important;width:100%!important;height:100%!important;
+ min-height:100%!important;max-height:none!important;
+ overflow:hidden!important;overscroll-behavior:none!important;
+}
+html.cw8523-ios body.ciao-pronostici-page>#ciao-miniapp-root[data-cw-design="80"]{
+ position:absolute!important;inset:0 0 auto!important;
+ height:var(--cw8523-viewport-height,100dvh)!important;
+ min-height:100dvh!important;max-height:none!important;
+ padding:0!important;overflow:hidden!important;overscroll-behavior:none!important;
+ box-sizing:border-box!important;transform:none!important;
+}
+html.cw8523-ios #ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.club-profile-open) .app{
+ position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;
+ width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+ padding:0!important;margin:0 auto!important;overflow:hidden!important;transform:none!important;
+}
+html.cw8523-ios #ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.club-profile-open) #ciao-main{
+ position:relative!important;inset:auto!important;flex:1 1 0%!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding-top:10px!important;
+ padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;
+ scroll-padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:none!important;
+ -webkit-overflow-scrolling:auto!important;overflow-anchor:none!important;
+ background:transparent!important;transform:none!important;
+}
+#ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.club-profile-open) :is(.nav,.savebar,.cwpred-savebar){
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+</style>
+
+<script id="ciao-v8523-ios-scroll-runtime">
+(function(){
+ const root=document.getElementById('ciao-miniapp-root'),main=document.getElementById('ciao-main');
+ if(!root||!main)return;
+ const tg=window.Telegram?.WebApp;
+ const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform)&&navigator.maxTouchPoints>1)||String(tg?.platform||'').toLowerCase()==='ios';
+ if(!ios)return;
+ document.documentElement.classList.add('cw8523-ios');
+ let frame=0,lastHeight=0,lastWidth=0,gesture=null;
+ function measure(){
+  frame=0;
+  const vv=window.visualViewport,de=document.documentElement;
+  const w=Math.round(window.innerWidth||de.clientWidth||0);
+  const browser=Math.max(Number(window.innerHeight)||0,Number(de.clientHeight)||0,Number(vv?.height)||0);
+  const stable=Number(tg?.viewportStableHeight)||0;
+  const live=Number(tg?.viewportHeight)||0;
+  const telegram=Math.max(stable,live);
+  const h=Math.round(Math.max(browser,telegram>0&&telegram<=browser+96?telegram:0));
+  if(!Number.isFinite(h)||h<200)return;
+  // Do not resize the scroll surface during an in-progress touch gesture.
+  if(gesture&&lastHeight&&Math.abs(w-lastWidth)<3)return;
+  if(h!==lastHeight||w!==lastWidth){
+   lastHeight=h;lastWidth=w;
+   root.style.setProperty('--cw8523-viewport-height',h+'px');
+  }
+ }
+ function queue(){if(!frame)frame=requestAnimationFrame(measure)}
+ function nativeSettings(){
+  try{tg?.disableVerticalSwipes?.()}catch(_){}
+  try{window.__ciaoNativePost?.('web_app_setup_swipe_behavior',{allow_vertical_swipe:false})}catch(_){}
+ }
+ function scrollable(node,dy){
+  for(let el=node;el&&el!==main;el=el.parentElement){
+   if(el.scrollHeight<=el.clientHeight+1)continue;
+   const o=getComputedStyle(el).overflowY;
+   if(!/auto|scroll|overlay/.test(o))continue;
+   if(dy>0&&el.scrollTop>1)return true;
+   if(dy<0&&el.scrollTop<el.scrollHeight-el.clientHeight-1)return true;
+  }
+  return false;
+ }
+ main.addEventListener('touchstart',function(e){
+  if(e.touches.length!==1){gesture=null;return}
+  const t=e.touches[0];gesture={x:t.clientX,y:t.clientY,lastY:t.clientY,node:e.target};
+ },{passive:true});
+ main.addEventListener('touchmove',function(e){
+  if(!gesture||e.touches.length!==1)return;
+  const t=e.touches[0],dx=t.clientX-gesture.x,dy=t.clientY-gesture.y,step=t.clientY-gesture.lastY;
+  gesture.lastY=t.clientY;
+  if(Math.abs(dy)<5||Math.abs(dx)>Math.abs(dy)||!step||!e.cancelable)return;
+  if(gesture.node?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+  if(scrollable(gesture.node,step))return;
+  const max=Math.max(0,main.scrollHeight-main.clientHeight);
+  if((step>0&&main.scrollTop<=1)||(step<0&&main.scrollTop>=max-1)){
+   e.preventDefault();
+  }
+ },{passive:false});
+ function finish(){gesture=null;queue()}
+ main.addEventListener('touchend',finish,{passive:true});
+ main.addEventListener('touchcancel',finish,{passive:true});
+ window.addEventListener('resize',queue,{passive:true});
+ window.visualViewport?.addEventListener('resize',queue,{passive:true});
+ window.addEventListener('orientationchange',function(){gesture=null;lastWidth=0;queue();setTimeout(queue,180)},{passive:true});
+ window.addEventListener('pageshow',function(){nativeSettings();queue()});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden){nativeSettings();queue()}});
+ try{tg?.onEvent?.('viewportChanged',queue)}catch(_){}
+ nativeSettings();measure();
+})();
+</script>
 </body>
 </html>
