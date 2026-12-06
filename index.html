@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#070D20">
-<meta name="ciao-build" content="ciao-web-v85-17-20261206">
+<meta name="ciao-build" content="ciao-web-v85-18-20261206">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -1989,9 +1989,8 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     let timer=0;
     const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{try{controller?.abort()}catch(_e){}const e=new Error('Сервер отвечает слишком долго. Попробуй ещё раз.');e.code='BOOT_TIMEOUT';reject(e)},ms)});
     try{
-      const request=fetch(endpoint,{...options,...(controller?{signal:controller.signal}:{})});
-      const r=await Promise.race([request,timeout]);
-      let j={};try{j=await r.json()}catch(_e){}
+      const request=fetch(endpoint,{...options,...(controller?{signal:controller.signal}:{})}).then(async r=>({r,j:await r.json()}));
+      const {r,j}=await Promise.race([request,timeout]);
       if(!r.ok||!j.ok){const e=new Error(j.error||('HTTP '+r.status));e.status=r.status;e.payload=j;throw e;}
       return j;
     }catch(error){
@@ -3794,11 +3793,12 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
   (async()=>{
     initData=await waitInitData();
     if(!initData){
-      main.innerHTML='<div class="empty"><b>Telegram не передал данные авторизации.</b><br><br>Закрой Mini App и открой его заново из бота.</div>';
+      main.innerHTML='<div class="empty"><b>Telegram не передал данные авторизации.</b><br><br>Закрой Mini App и открой его заново из бота.</div>';document.documentElement.classList.remove('cw225-booting');document.getElementById('cw225-start-cover')?.remove();
       return;
     }
-    await load();
+    try{await load();
     try{await __cwNotifRouteFromUrl()}catch(_e){}
+    }finally{document.documentElement.classList.remove('cw225-booting');document.getElementById('cw225-start-cover')?.remove()}
   })();
 /* ===== Ciao, Web! v22.5 product polish layer ===== */
   const __CW22_BUILD='ciao-web-v85-3-20261206';
@@ -5380,8 +5380,14 @@ function __cwPerfRequest(key,factory,ttl=0,{force=false}={}){
 }
 function __cwPerfInvalidate(prefix){for(const k of [...__cwPerfCache.keys()])if(String(k).startsWith(String(prefix)))__cwPerfCache.delete(k)}
 function __cwPerfCssEscape(value){const s=String(value??'');try{if(globalThis.CSS&&typeof CSS.escape==='function')return CSS.escape(s)}catch(_e){}return s.replace(/[^a-zA-Z0-9_-]/g,ch=>'\\'+ch.codePointAt(0).toString(16)+' ')}
-function __cwPerfJsonPost(url,body){
-  return fetch(url,{method:'POST',headers:{accept:'application/json','content-type':'application/json','x-telegram-init-data':String(initData||'')},body:JSON.stringify(body),cache:'no-store'}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok||j?.ok===false){const e=new Error(String(j?.error||('HTTP '+r.status)));e.status=r.status;e.payload=j;throw e}return j});
+async function __cwPerfJsonPost(url,body){
+ const controller=typeof AbortController==='function'?new AbortController():null;let timer;
+ try{
+  return await Promise.race([
+   fetch(url,{method:'POST',headers:{accept:'application/json','content-type':'application/json','x-telegram-init-data':String(initData||'')},body:JSON.stringify(body),cache:'no-store',...(controller?{signal:controller.signal}:{})}).then(async r=>{const j=await r.json();if(!r.ok||j?.ok===false){const e=new Error(String(j?.error||('HTTP '+r.status)));e.status=r.status;e.payload=j;throw e}return j}),
+   new Promise((_,reject)=>{timer=setTimeout(()=>{controller?.abort();reject(new Error('Сервер отвечает слишком долго'))},8000)})
+  ]);
+ }finally{clearTimeout(timer)}
 }
 
 /* Fast warm-start: cached state is visual-only until the immediate revalidation succeeds. */
@@ -5668,7 +5674,7 @@ __cw20PatchFavoriteHome=function(){
 /* External home payload refresh is also patched in-place. */
 __cwHomeLoadExternal=async function(){
   if(__cwHomeExternalLoading)return false;const now=Date.now();if(__cwHomeExternalByCompetition.size&&now-__cwHomeExternalLoadedAt<__CW_PERF_HOME_EXT_TTL)return true;__cwHomeExternalLoading=true;
-  try{const results=await Promise.allSettled(__CW_HOME_EXT_COMPETITIONS.map(async key=>({key,payload:await __cwPerfExternalState(key)})));let changed=false;for(const result of results)if(result.status==='fulfilled'){__cwHomeExternalByCompetition.set(result.value.key,Array.isArray(result.value.payload?.matches)?result.value.payload.matches:[]);changed=true}__cwHomeExternalLoadedAt=Date.now();if(changed&&tab==='predict'&&!__cwHomeExternalCenter&&!__cw26HomeEntryBusy)__cw35PatchHomeLive();return changed}finally{__cwHomeExternalLoading=false}
+  try{let changed=false;await Promise.allSettled(__CW_HOME_EXT_COMPETITIONS.map(async key=>{const payload=await __cwPerfExternalState(key);__cwHomeExternalByCompetition.set(key,Array.isArray(payload?.matches)?payload.matches:[]);changed=true;__cwHomeExternalLoadedAt=Date.now();if(tab==='predict'&&!matchViewId&&!clubViewId&&!__cwHomeExternalCenter&&S)__cw35PatchHomeLive()}));return changed}finally{__cwHomeExternalLoading=false}
 };
 
 /* Keep minute/score polling DOM-only; only prediction-lock transitions may re-render cards. */
@@ -6607,18 +6613,17 @@ try{
   const __cw62TodayBase=__cw23PolishToday;
   __cw23PolishToday=function(scope){
     const section=scope?.querySelector?.('.cw211-today');if(!section)return;
+    const result=__cw62TodayBase(scope);
     if(!__cw62HomeExternalReady()){
-      section.classList.add('cw-home-calcio');section.innerHTML='<div class="cw211-today-head cw-home-today-head"><div><small>Матчи итальянских клубов</small><b>Кальчо сегодня</b></div><span>обновляем</span></div><div class="cw-home-today-empty cw62-home-loading">Получаем матчи всех турниров…</div>';return;
+      const hint=document.createElement('small');hint.className='cw8518-home-notice';hint.textContent=__cwHomeExternalLoading?'Другие турниры загружаются…':'Данные других турниров пока недоступны';
+      const empty=section.querySelector('.cw-home-today-empty');if(empty)empty.textContent='Матчи пока не загружены';section.appendChild(hint);
     }
-    return __cw62TodayBase(scope)
+    return result
   };
   const __cw62FavoriteBase=__cw23PolishFavorite;
   __cw23PolishFavorite=function(scope){
     const shell=scope?.querySelector?.('.cw211-home-shell');if(!shell)return;
     const profile=shell.querySelector?.('.cw211-profile-btn');if(profile){profile.classList.add('cw-home-profile-premium');profile.textContent='Профиль клуба'}
-    if(!__cw62HomeExternalReady()){
-      const cards=shell.querySelectorAll?.('.cw211-favorite-body .cw211-info-card')||[],host=cards[1];if(host){host.removeAttribute('data-cw-home-match');host.removeAttribute('data-cw-home-competition');host.removeAttribute('data-cw211-match');host.innerHTML='<small>Ближайший матч</small><div class="cw62-home-loading">Уточняем календарь всех турниров…</div>'}return;
-    }
     return __cw62FavoriteBase(scope)
   };
 }catch(_e){}
@@ -6673,14 +6678,26 @@ try{
 }catch(_e){}
 
 async function __cw62EnterHomeAtomic(){
-  if(__cw62HomeAtomicBusy||__cw26HomeEntryBusy)return false;__cw62HomeAtomicBusy=true;__cw26HomeEntryBusy=true;
-  matchViewId=null;matchData=null;root.classList.remove('match-center-open');tab='predict';const snap=!S?__cw62HomeSnapshotRead():null;if(snap)__cw62HomeSnapshotApply(snap);try{render()}catch(_e){}const initialState=S,initialRound=selectedRound;
-  try{
-    const stateP=api({action:'state',round:S?.selected_round});const extP=Promise.resolve().then(()=>__cwHomeLoadExternal()).catch(()=>false);const next=await stateP;if(S===initialState&&selectedRound===initialRound){S=next;selectedRound=next?.selected_round;try{__cwPerfWriteWarmState(S)}catch(_e){}root.removeAttribute('data-cw-perf-warm');if(tab==='predict'&&!matchViewId&&!clubViewId)render()}
-    const ratingP=typeof __cw52SyncCanonicalRating==='function'?Promise.resolve(__cw52SyncCanonicalRating(false)).catch(()=>false):Promise.resolve(false);await Promise.allSettled([extP,ratingP]);
-    __cw62HomeSnapshotWrite();if(tab==='predict'&&!matchViewId&&!clubViewId){render();setTimeout(()=>__cw62PrefetchFavoriteClub(),0)}return true
-  }catch(e){if(tab==='predict'&&!matchViewId&&!clubViewId)try{toast(e?.message||'Не удалось обновить Главную')}catch(_e){}return false}
-  finally{__cw26HomeEntryBusy=false;__cw62HomeAtomicBusy=false}
+ matchViewId=null;matchData=null;root.classList.remove('match-center-open');tab='predict';
+ const snap=!S?__cw62HomeSnapshotRead():null;if(snap)__cw62HomeSnapshotApply(snap);
+ if(S){try{render()}catch(_e){}}else if(main){main.innerHTML=LOADER_HTML;delete main.dataset.cw8518RenderedKey}
+ if(__cw62HomeAtomicBusy)return true;
+ __cw62HomeAtomicBusy=true;__cw26HomeEntryBusy=true;
+ const initialState=S,initialRound=selectedRound;
+ Promise.resolve().then(()=>__cwHomeLoadExternal()).catch(()=>false).finally(()=>{if(tab==='predict'&&!matchViewId&&!clubViewId&&S)__cw35PatchHomeLive()});
+ try{
+  const next=await api({action:'state',round:S?.selected_round});
+  if(S===initialState&&selectedRound===initialRound){
+   S=next;selectedRound=next?.selected_round;clearSubscriptionGate();__cwPerfWriteWarmState(S);root.removeAttribute('data-cw-perf-warm');
+   if(tab==='predict'&&!matchViewId&&!clubViewId)render();
+  }
+  Promise.resolve().then(()=>__cw52SyncCanonicalRating(false)).then(changed=>{if(changed&&tab==='predict'&&!matchViewId&&!clubViewId)render()}).catch(()=>{});
+  __cw62HomeSnapshotWrite();return true;
+ }catch(e){
+  if(e?.payload?.subscription_required){S=null;draft.clear();renderSubscriptionGate(e.payload);return false}
+  if(tab==='predict'&&!matchViewId&&!clubViewId){if(S){try{toast('Не удалось обновить Главную')}catch(_e){}}else if(main){main.innerHTML='<div class="cw8518-home-error"><b>Не удалось загрузить данные</b><button type="button" data-cw8518-retry>Повторить</button></div>'}}
+  return false;
+ }finally{__cw26HomeEntryBusy=false;__cw62HomeAtomicBusy=false}
 }
 __cw26EnterHomeFresh=__cw62EnterHomeAtomic;
 
@@ -6756,7 +6773,7 @@ function __cw69ApplyRootTheme(d=matchData){
   },t=themes[key]||themes.serie_a;
   root.setAttribute('data-cw69-mc-theme',key);
   root.style.setProperty('--cw45-rgb',t.rgb);root.style.setProperty('--cw45-a',t.a);root.style.setProperty('--cw45-b',t.b);
-  root.style.setProperty('background',`radial-gradient(circle at 100% 2%,rgba(${t.rgb},.20),transparent 39%),radial-gradient(circle at 0 42%,rgba(${t.rgb},.08),transparent 34%),linear-gradient(180deg,${t.a}18,#040a18 64%)`,'important');
+  root.style.removeProperty('background');
   root.style.setProperty('background-attachment','scroll','important');
   return key;
 }
@@ -7025,7 +7042,8 @@ function __cw73CaptureView(){
 function __cw73ViewKey(snap=__cw73CaptureView()){
   if(snap.clubViewId)return `club:${snap.clubViewId}:${snap.clubViewScope}:${snap.clubViewTab}`;
   if(snap.matchViewId)return `match:${snap.matchViewSource}:${snap.matchViewId}:${snap.matchCenterTab}`;
-  if(snap.tab==='predict'||snap.tab==='mine')return `${snap.tab}:${snap.predictionCompetition||'home'}:${snap.predictionStage||snap.selectedRound||''}`;
+  if(snap.tab==='predict')return 'predict:home';
+  if(snap.tab==='mine')return `${snap.tab}:${snap.predictionCompetition||'home'}:${snap.predictionStage||snap.selectedRound||''}`;
   return `${snap.tab}:${snap.selectedRound||''}`
 }
 function __cw73RestoreScroll(snap){const y=Number(snap?.scrollTop||0);requestAnimationFrame(()=>{if(main)main.scrollTop=y})}
@@ -7039,7 +7057,7 @@ function __cw73RememberComplete(key){
 }
 function __cw73ExpectedPredictionCount(){
   try{
-    if((tab!=='predict'&&tab!=='mine')||matchViewId||clubViewId)return 0;
+    if(tab!=='mine'||matchViewId||clubViewId)return 0;
     if(typeof __cwPredCompetition==='string'&&__cwPredCompetition==='')return 0;
     if(typeof __cwPredCompetition==='string'&&__cwPredCompetition&&__cwPredCompetition!=='serie_a'){
       const g=typeof __cwPredSelectedGroup==='function'?__cwPredSelectedGroup():null;return Array.isArray(g?.matches)?g.matches.length:0
@@ -7051,7 +7069,8 @@ function __cw73ScreenComplete(){
   if(!main)return true;
   if(clubViewId)return !!main.querySelector('.cw16-club-shell');
   if(matchViewId)return !!main.querySelector('.mc-shell');
-  if(tab==='predict'||tab==='mine'){
+  if(tab==='predict')return !!main.querySelector('.cw-home-user-card,.hero,.subscription-screen,.cw-home-mc-shell,.cw-home-external-center,.cw8518-home-error')||!!__cwHomeExternalCenter;
+  if(tab==='mine'){
     const expected=__cw73ExpectedPredictionCount();
     if(expected>0){const actual=main.querySelectorAll('[data-cwpred-match],.cwpred-card,.match[data-mid],.mine-match[data-mid]').length;if(actual===0)return false}
     const bodyText=String(main.textContent||'').replace(/\s+/g,'').length;
@@ -7060,7 +7079,7 @@ function __cw73ScreenComplete(){
   return main.children.length>0||!!main.querySelector('.loader,.cw22-sk,.cw43-loader-wrap,.empty')
 }
 function __cw73TransientHold(key){
-  if(!__cw73LastCompleteDom.has(key)||!__cw73IsStableContent())return false;
+  if(tab==='predict'||main?.dataset.cw8518RenderedKey!==key||!__cw73LastCompleteDom.has(key)||!__cw73IsStableContent())return false;
   try{
     if((tab==='predict'||tab==='mine')&&typeof __cwPredLoading!=='undefined'&&__cwPredLoading)return true;
     if(tab==='predict'&&typeof __cwHomeExternalLoading!=='undefined'&&__cwHomeExternalLoading)return true;
@@ -7088,12 +7107,12 @@ function __cw73ShowDeliberateLoading(key){
 const __cw73LegacyRender=render;
 function __cw73RunRender(reason='direct'){
   if(__cw73Rendering)return false;const before=__cw73CaptureView(),beforeKey=__cw73ViewKey(before);
-  if(__cw73ScreenComplete())__cw73RememberComplete(beforeKey);
+  if(main?.dataset.cw8518RenderedKey===beforeKey&&__cw73ScreenComplete())__cw73RememberComplete(beforeKey);
   if(__cw73TransientHold(beforeKey)){try{__cw73SyncNotifCenter?.()}catch(_e){}return false}
   __cw73Rendering=true;let out;
   try{out=__cw73LegacyRender()}finally{__cw73Rendering=false}
   const after=__cw73CaptureView(),afterKey=__cw73ViewKey(after);
-  if(__cw73ScreenComplete())__cw73RememberComplete(afterKey);else if(!__cw73RestoreComplete(afterKey))__cw73ShowDeliberateLoading(afterKey);
+  if(__cw73ScreenComplete()){main.dataset.cw8518RenderedKey=afterKey;__cw73RememberComplete(afterKey)}else if(__cw73RestoreComplete(afterKey)){main.dataset.cw8518RenderedKey=afterKey}else{delete main.dataset.cw8518RenderedKey;__cw73ShowDeliberateLoading(afterKey)}
   try{if(matchViewId&&matchData){__cw36PatchFreshness?.(matchData);__cw66PatchCompact?.(matchData)}}catch(_e){}
   try{__cw73SyncNotifCenter?.()}catch(_e){}
   return out
@@ -8025,6 +8044,9 @@ if(typeof MutationObserver==='function'){
 }
 requestAnimationFrame(__cw8516RestoreRounds);
 
+/* v85.18: never trap a user behind the launch overlay. */
+setTimeout(()=>{if(document.getElementById('cw225-start-cover')){document.documentElement.classList.remove('cw225-booting');document.getElementById('cw225-start-cover')?.remove()}},1800);
+main.addEventListener('click',e=>{if(e.target.closest?.('[data-cw8518-retry]')){e.preventDefault();if(initData)Promise.resolve(__cw26EnterHomeFresh()).catch(()=>{});else location.reload()}});
 /* ===== /Ciao, Web! v22.5 product polish layer ===== */
 
 })();
@@ -10128,6 +10150,71 @@ html,body{background:#080F2B!important}
  #ciao-miniapp-root[data-cw-design="80"]{--cw8517-gutter:10px}
  #ciao-miniapp-root[data-cw-design="80"] > .nav > .nav-inner{gap:1px!important;padding:3px!important}
 }
+</style>
+
+<style id="ciao-v8518-rating-skeleton-match-center">
+/* Skeleton geometry is independent of ordinary hero/card decorations. */
+#ciao-miniapp-root[data-cw-design="80"] :is(.cw38-sk,.cw22-sk,.cw18-skeleton,.cw62-club-block-skeleton,.cw30-rating-state i,.cw31-profile-skeleton i){
+ position:relative!important;overflow:hidden!important;isolation:isolate!important;
+ background:linear-gradient(145deg,#172A60,#13234C)!important;border:1px solid rgba(146,170,255,.13)!important;
+ box-shadow:none!important;border-radius:18px!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] :is(.cw38-sk,.cw22-sk,.cw18-skeleton,.cw62-club-block-skeleton,.cw30-rating-state i,.cw31-profile-skeleton i)::before{content:none!important;display:none!important}
+#ciao-miniapp-root[data-cw-design="80"] :is(.cw38-sk,.cw22-sk,.cw18-skeleton,.cw62-club-block-skeleton,.cw30-rating-state i,.cw31-profile-skeleton i)::after{
+ content:''!important;display:block!important;position:absolute!important;inset:0!important;
+ width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;
+ background:linear-gradient(90deg,transparent 5%,rgba(0,140,69,.13) 37%,rgba(245,245,240,.12) 50%,rgba(205,33,42,.13) 63%,transparent 95%)!important;
+ animation:cw8518Skeleton 1.65s ease-in-out infinite!important;pointer-events:none!important;
+}
+@keyframes cw8518Skeleton{0%{transform:translateX(-105%)}100%{transform:translateX(105%)}}
+@media(prefers-reduced-motion:reduce){#ciao-miniapp-root[data-cw-design="80"] :is(.cw38-sk,.cw22-sk,.cw18-skeleton,.cw62-club-block-skeleton,.cw30-rating-state i,.cw31-profile-skeleton i)::after{animation:none!important;transform:none!important;opacity:.35}}
+#ciao-miniapp-root .cw8518-home-notice{display:block;color:var(--ds-muted,#a7b4d0);font:650 10px/1.4 Manrope,sans-serif;margin:8px 0 2px}
+#ciao-miniapp-root .cw8518-home-error{padding:24px 16px;border:1px solid var(--ds-line);background:var(--ds-surface);border-radius:18px;text-align:center;display:grid;gap:14px}
+#ciao-miniapp-root .cw8518-home-error button{padding:12px;border:1px solid var(--ds-line);border-radius:12px;background:var(--ds-brand);color:#fff;font-weight:800}
+/* Rating: same typography, surfaces and medal treatment as the current app. */
+#ciao-miniapp-root[data-cw-design="80"] .cw30-rating .cw30-myhero{
+ background:radial-gradient(ellipse at 100% 0%,rgba(var(--cw30-accent-rgb,49,80,255),.20),transparent 65%),linear-gradient(135deg,#203E98,#14234F 80%)!important;
+ border:1px solid var(--ds-line)!important;box-shadow:var(--ds-shadow)!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-myhero::after{display:none!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-myhero-copy b{font:800 17px/1.3 var(--ds-display)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-myhero-rank b{font:800 34px/1.15 var(--ds-display)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-myhero-grid{gap:6px!important;border-top:0!important;margin-top:12px!important;padding-top:0!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-myhero-grid .cw30-myhero-stat{background:rgba(8,15,43,.38)!important;border:1px solid var(--ds-line)!important;border-radius:12px!important;padding:10px 5px!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-myhero-stat b{font:800 clamp(12px,4vw,17px)/1.2 var(--ds-display)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-compbar{padding:4px!important;gap:4px!important;border:1px solid var(--ds-line)!important;background:var(--ds-inset)!important;border-radius:15px!important;box-sizing:border-box!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-comp{flex:1 0 auto!important;min-height:38px!important;background:transparent!important;border:0!important;border-radius:11px!important;color:var(--ds-muted)!important;box-shadow:none!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-comp.active{background:linear-gradient(135deg,var(--cw30-accent,#3452F5),var(--ds-brand))!important;color:#fff!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-rating .cw30-rank-row{background:var(--ds-surface)!important;border:1px solid var(--ds-line)!important;min-height:64px!important;box-shadow:var(--ds-shadow)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-rating .cw30-rank-row.p1{background:linear-gradient(110deg,rgba(233,196,119,.24),var(--ds-surface) 60%)!important;border-color:rgba(233,196,119,.42)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-rating .cw30-rank-row.p2{background:linear-gradient(110deg,rgba(185,198,221,.20),var(--ds-surface) 60%)!important;border-color:rgba(185,198,221,.33)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-rating .cw30-rank-row.p3{background:linear-gradient(110deg,rgba(183,113,66,.27),var(--ds-surface) 60%)!important;border-color:rgba(183,113,66,.39)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-rating .cw30-rank-row.me{box-shadow:inset 0 0 0 1px var(--ds-accent)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-rank-points b{font:800 16px/1.2 var(--ds-display)!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-rank-meta{white-space:normal!important;line-height:1.35!important}
+#ciao-miniapp-root[data-cw-design="80"] .cw30-list-head b{font:800 13px/1.4 var(--ds-display)!important}
+/* Match Center: brighter tournament identity, without coloring unavailable values. */
+#ciao-miniapp-root[data-cw-design="80"].match-center-open{--cw8518-mc-a:#3452F5;--cw8518-mc-b:#0014C1;--cw8518-mc-rgb:52,82,245}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open[data-cw69-mc-theme="ucl"]{--cw8518-mc-a:#6579FF;--cw8518-mc-b:#4630A2;--cw8518-mc-rgb:101,121,255}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open[data-cw69-mc-theme="uel"]{--cw8518-mc-a:#FF8D32;--cw8518-mc-b:#983A0B;--cw8518-mc-rgb:255,141,50}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open[data-cw69-mc-theme="uecl"]{--cw8518-mc-a:#22B976;--cw8518-mc-b:#08623D;--cw8518-mc-rgb:34,185,118}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open[data-cw69-mc-theme="coppa_italia"]{--cw8518-mc-a:#159457;--cw8518-mc-b:#AD273C;--cw8518-mc-rgb:21,148,87}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open[data-cw69-mc-theme]{
+ background:radial-gradient(ellipse at 90% 0%,rgba(var(--cw8518-mc-rgb),.33),transparent 58%),linear-gradient(180deg,#111D43,#080F2B 85%)!important;
+}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .mc-hero{
+ background:radial-gradient(ellipse at 92% 0%,rgba(var(--cw8518-mc-rgb),.42),transparent 70%),linear-gradient(140deg,rgba(var(--cw8518-mc-rgb),.27),#111D42 85%)!important;
+ border-color:rgba(var(--cw8518-mc-rgb),.50)!important;
+}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell :is(.mc-section,.mc-tabs,.mc-lineup-switch){
+ background:linear-gradient(145deg,rgba(var(--cw8518-mc-rgb),.12),#111C3C 78%)!important;border-color:rgba(var(--cw8518-mc-rgb),.31)!important;
+}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell :is(.mc-tab.active,.mc-lineup-switch button.active){
+ background:linear-gradient(135deg,var(--cw8518-mc-a),var(--cw8518-mc-b))!important;color:#fff!important;border-color:rgba(var(--cw8518-mc-rgb),.55)!important;
+}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .cw85-compare-track:not(.missing)>i:first-child{background:var(--cw8518-mc-a)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .cw85-compare-track:not(.missing)>i:last-child{background:rgba(var(--cw8518-mc-rgb),.48)!important}
+#ciao-miniapp-root[data-cw-design="80"].match-center-open .mc-shell .cw85-compare-track.missing{background:rgba(163,183,233,.09)!important}
 </style>
 </body>
 </html>
