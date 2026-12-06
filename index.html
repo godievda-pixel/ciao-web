@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#070D20">
-<meta name="ciao-build" content="ciao-web-v85-21-20261206">
+<meta name="ciao-build" content="ciao-web-v85-22-20261206">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -10383,6 +10383,48 @@ html,body{background:#080F2B!important}
 }
 @media(prefers-reduced-motion:reduce){
  #ciao-miniapp-root[data-cw-design="80"] :is(button.mc-back,button.cw16-club-back,button.cwmt-back,button.cwpred-back,button.cw31-profile-back,button[data-cw-home-back],.cw77-live-switcher button){transition:none!important}
+}
+</style>
+
+<style id="ciao-v8522-club-toolbar">
+/* Rounded compact club toolbar; no legacy full-width opaque strip or top gap. */
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .content{
+ scroll-padding-top:62px!important;
+}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-shell .cw16-club-toolbar{
+ position:sticky!important;top:0!important;z-index:60!important;
+ display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px!important;
+ align-items:center!important;gap:6px!important;
+ box-sizing:border-box!important;width:100%!important;height:50px!important;min-height:50px!important;
+ margin:0 0 12px!important;padding:4px 7px!important;
+ border:1px solid rgba(163,183,233,.16)!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#172440,#10192c)!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.14)!important;
+ overflow:hidden!important;isolation:isolate!important;
+}
+@supports ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))){
+ #ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-shell .cw16-club-toolbar{
+  background:linear-gradient(145deg,rgba(23,36,64,.90),rgba(16,25,44,.90))!important;
+  backdrop-filter:blur(18px) saturate(130%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(130%)!important;
+ }
+}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-shell .cw16-club-toolbar::before,
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-shell .cw16-club-toolbar::after{
+ content:none!important;display:none!important;
+}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-shell .cw16-club-toolbar-title{
+ min-width:0!important;margin:0!important;text-align:center!important;
+ font:750 11px/1.35 var(--ds-display,Unbounded,sans-serif)!important;
+ letter-spacing:-.025em!important;text-transform:none!important;color:var(--ds-text,#f4f7ff)!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-shell .cw17-sticky-tabs{
+ top:54px!important;
+}
+@media(max-width:350px){
+ #ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-shell .cw16-club-toolbar{gap:4px!important;padding-inline:5px!important}
+ #ciao-miniapp-root[data-cw-design="80"].club-profile-open .cw16-club-shell .cw16-club-toolbar-title{font-size:10px!important}
 }
 </style>
 </body>
