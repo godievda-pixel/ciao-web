@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#070D20">
-<meta name="ciao-build" content="ciao-web-v85-13-20261206">
+<meta name="ciao-build" content="ciao-web-v85-14-20261206">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -3995,7 +3995,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
   function __cwMtSelectedGroup(){const groups=__cwMtGroups();if(!groups.length)return null;if(!__cwMtStageKey||!groups.some(g=>g.key===__cwMtStageKey))__cwMtStageKey=groups[0].key;return groups.find(g=>g.key===__cwMtStageKey)||groups[0]}
   function __cwMtStageShortLabel(group){const key=String(group?.key||'');const league=key.match(/^league-(d+)$/);if(league)return league[1]+' тур';if(key==='playoff')return 'Стыки';if(key==='r32')return '1/16';if(key==='r16')return '1/8';if(key==='qf')return '1/4';if(key==='sf')return '1/2';if(key==='final')return 'Финал';return String(group?.label||'Матчи')}
   function __cwMtStageBarHtml(){const groups=__cwMtGroups();return groups.length?'<div class="rounds cwmt-rounds">'+groups.map(g=>'<button type="button" class="round-chip '+(g.key===__cwMtStageKey?'active':'')+'" data-cwmt-stage="'+__cwMtEsc(g.key)+'" title="'+__cwMtEsc(g.label)+'">'+__cwMtEsc(__cwMtStageShortLabel(g))+'</button>').join('')+'</div>':''}
-  function __cwMtCoverHtml(key){const meta=__cwMtMeta(key)||__CWMT_COMPETITIONS.serie_a;return '<section class="cwmt-cover" data-cwmt-theme="'+__cwMtEsc(meta.theme)+'"><div class="cwmt-cover-row"><button type="button" class="cwmt-back" data-cwmt-action="hub" aria-label="Назад">←</button><h2>'+__cwMtEsc(meta.title)+'</h2></div></section>'}
+  function __cwMtCoverHtml(key){const meta=__cwMtMeta(key)||__CWMT_COMPETITIONS.serie_a;return '<section class="cwmt-cover" data-cwmt-theme="'+__cwMtEsc(meta.theme)+'"><div class="cwmt-cover-row"><button type="button" class="cwmt-back" data-cwmt-action="hub" aria-label="Назад"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M19 12H5m7-7-7 7 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>'+__cwMtEsc(meta.title)+'</h2></div></section>'}
   function __cwMtHubHtml(){return '<section class="cwpred-hub cwmt-hub-parity"><div class="section-title cwpred-hub-title"><h3>Матчи</h3><span>5 турниров</span></div><div class="cwpred-grid"><button data-cwmt-competition="serie_a" class="cwpred-tournament-card cwpred-tournament-card--wide" data-cwpred-theme="serie-a" type="button"><span>Серия А</span><i aria-hidden="true">→</i></button><button data-cwmt-competition="coppa_italia" class="cwpred-tournament-card" data-cwpred-theme="coppa" type="button"><span>Кубок Италии</span><i aria-hidden="true">→</i></button><button data-cwmt-competition="ucl" class="cwpred-tournament-card" data-cwpred-theme="champions" type="button"><span>Лига Чемпионов</span><i aria-hidden="true">→</i></button><button data-cwmt-competition="uel" class="cwpred-tournament-card" data-cwpred-theme="europa" type="button"><span>Лига Европы</span><i aria-hidden="true">→</i></button><button data-cwmt-competition="uecl" class="cwpred-tournament-card" data-cwpred-theme="conference" type="button"><span>Лига Конференций</span><i aria-hidden="true">→</i></button></div></section>'}
 
   function __cwMtIsoDate(year,month,day){return String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0')}
@@ -4114,7 +4114,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
   function __cwPredApplyTheme(){try{const theme=__cwPredCompetition?__cwPredTheme(__cwPredCompetition):'';if(theme)root.setAttribute('data-cwpred-screen-theme',theme);else root.removeAttribute('data-cwpred-screen-theme')}catch(_e){}}
   function __cwPredModeHtml(){return '<div class="cwpred-mode" role="tablist" aria-label="Режим прогнозов"><button type="button" data-cwpred-mode="edit" class="'+(__cwPredMode==='edit'?'active':'')+'">Прогнозы</button><button type="button" data-cwpred-mode="mine" class="'+(__cwPredMode==='mine'?'active':'')+'">Мои прогнозы</button></div>'}
   function __cwPredHubHtml(){return __cwPredModeHtml()+'<section class="cwpred-hub"><div class="section-title cwpred-hub-title"><h3>Прогнозы</h3><span>5 турниров</span></div><div class="cwpred-grid"><button type="button" class="cwpred-tournament-card cwpred-tournament-card--wide" data-cwpred-competition="serie_a" data-cwpred-theme="serie-a"><span>Серия А</span><i aria-hidden="true">→</i></button><button type="button" class="cwpred-tournament-card" data-cwpred-competition="coppa_italia" data-cwpred-theme="coppa"><span>Кубок Италии</span><i aria-hidden="true">→</i></button><button type="button" class="cwpred-tournament-card" data-cwpred-competition="ucl" data-cwpred-theme="champions"><span>Лига Чемпионов</span><i aria-hidden="true">→</i></button><button type="button" class="cwpred-tournament-card" data-cwpred-competition="uel" data-cwpred-theme="europa"><span>Лига Европы</span><i aria-hidden="true">→</i></button><button type="button" class="cwpred-tournament-card" data-cwpred-competition="uecl" data-cwpred-theme="conference"><span>Лига Конференций</span><i aria-hidden="true">→</i></button></div><div class="cwpred-rules-note">Система очков: 5 / 3 / 2 / 0 · дедлайн за 15 минут до начала матча</div></section>'}
-  function __cwPredCoverHtml(key){const meta=__cwPredMeta(key);return '<section class="cwpred-cover"><div class="cwpred-cover-row"><button type="button" class="cwpred-back" data-cwpred-action="hub" aria-label="Назад">←</button><h2>'+__cwPredEsc(meta?.title||'Прогнозы')+'</h2></div></section>'}
+  function __cwPredCoverHtml(key){const meta=__cwPredMeta(key);return '<section class="cwpred-cover"><div class="cwpred-cover-row"><button type="button" class="cwpred-back" data-cwpred-action="hub" aria-label="Назад"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M19 12H5m7-7-7 7 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>'+__cwPredEsc(meta?.title||'Прогнозы')+'</h2></div></section>'}
   async function __cwPredSetMode(mode){if(__cwPredMode==='edit'&&mode==='mine')await __cw26PredAutosaveFlush({force:true});
     __cwPredMode=mode==='mine'?'mine':'edit';
     render()
@@ -4892,7 +4892,7 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
   function __cwTtApplyTheme(){try{const theme=__cwTtTheme(__cwTtCompetition);if(tab==='seriea'&&theme)root.setAttribute('data-cwtt-screen-theme',theme);else root.removeAttribute('data-cwtt-screen-theme')}catch(_e){}}
   function __cwTtUpdated(payload){const value=payload?.fetched_at;let stamp='2026/27';if(value){try{stamp='Обновлено '+new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(new Date(value))}catch(_e){}}return payload?.stale?'Кэш · '+stamp.replace(/^Обновлено\s*/,''):stamp}
   function __cwTtHubHtml(){return '<section class="cwpred-hub cwtt-hub"><div class="section-title cwpred-hub-title"><h3>Таблицы</h3><span>5 турниров</span></div><div class="cwpred-grid"><button type="button" class="cwpred-tournament-card cwpred-tournament-card--wide" data-cwtt-competition="serie_a" data-cwpred-theme="serie-a"><span>Серия А</span><i aria-hidden="true">→</i></button><button type="button" class="cwpred-tournament-card" data-cwtt-competition="coppa_italia" data-cwpred-theme="coppa"><span>Кубок Италии</span><i aria-hidden="true">→</i></button><button type="button" class="cwpred-tournament-card" data-cwtt-competition="ucl" data-cwpred-theme="champions"><span>Лига Чемпионов</span><i aria-hidden="true">→</i></button><button type="button" class="cwpred-tournament-card" data-cwtt-competition="uel" data-cwpred-theme="europa"><span>Лига Европы</span><i aria-hidden="true">→</i></button><button type="button" class="cwpred-tournament-card" data-cwtt-competition="uecl" data-cwpred-theme="conference"><span>Лига Конференций</span><i aria-hidden="true">→</i></button></div></section>'}
-  function __cwTtCoverHtml(key){const meta=__cwTtMeta(key);return '<section class="cwpred-cover cwtt-cover"><div class="cwpred-cover-row"><button type="button" class="cwpred-back" data-cwtt-action="hub" aria-label="Назад">←</button><div class="cwtt-cover-copy"><small>Таблицы</small><h2>'+__cwTtEsc(meta?.title||'Турнир')+'</h2></div></div></section>'}
+  function __cwTtCoverHtml(key){const meta=__cwTtMeta(key);return '<section class="cwpred-cover cwtt-cover"><div class="cwpred-cover-row"><button type="button" class="cwpred-back" data-cwtt-action="hub" aria-label="Назад"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M19 12H5m7-7-7 7 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="cwtt-cover-copy"><small>Таблицы</small><h2>'+__cwTtEsc(meta?.title||'Турнир')+'</h2></div></div></section>'}
   function __cwTtLogo(row){const id=String(row?.local_custom_emoji_id||'').trim(),name=String(row?.name||'—').trim(),initial=(name[0]||'•').toUpperCase();return id?'<img class="cwtt-team-logo" loading="lazy" decoding="async" src="'+API_BASE+'?asset=emoji&id='+encodeURIComponent(id)+'" alt="">':'<span class="cwtt-team-badge">'+__cwTtEsc(initial)+'</span>'}
   function __cwTtStandingRow(row){const p=Number(row?.position)||0,gd=Number(row?.goal_difference)||0,local=Number(row?.local_team_id)||0,zone=['direct','playoff','eliminated'].includes(String(row?.zone))?String(row.zone):p<=8?'direct':p<=24?'playoff':'eliminated',tag=local?'button':'div',attrs=local?' type="button" data-cwtt-club="'+local+'"':'';return '<'+tag+' class="cwtt-standing-row cwtt-zone-'+zone+'"'+attrs+'><span class="cwtt-pos">'+(p||'—')+'</span><span class="cwtt-team">'+__cwTtLogo(row)+'<b>'+__cwTtEsc(row?.name||'Команда')+'</b></span><span>'+Number(row?.played||0)+'</span><span>'+Number(row?.won||0)+'</span><span>'+Number(row?.drawn||0)+'</span><span>'+Number(row?.lost||0)+'</span><span class="cwtt-gd">'+(gd>0?'+':'')+gd+'</span><strong>'+Number(row?.points||0)+'</strong></'+tag+'>'}
   function __cwTtStandingsHtml(key,payload){const rows=Array.isArray(payload?.rows)?payload.rows:[];if(rows.length!==36)return __cwTtCoverHtml(key)+'<div class="cwtt-state"><b>Таблица пока недоступна</b><span>Ожидаем полные данные по всем 36 участникам.</span><button type="button" data-cwtt-action="retry">Повторить</button></div>';return __cwTtCoverHtml(key)+'<div class="section-title cwtt-title"><h3>Общая таблица</h3><span>'+__cwTtEsc(__cwTtUpdated(payload))+'</span></div><div class="cwtt-standings-card"><div class="cwtt-standing-head"><span>#</span><span>Команда</span><span>И</span><span>В</span><span>Н</span><span>П</span><span>РМ</span><span>О</span></div>'+rows.map(__cwTtStandingRow).join('')+'</div><div class="cwtt-legend"><span><i class="direct"></i>1–8 · 1/8 финала</span><span><i class="playoff"></i>9–24 · стыки</span><span><i class="eliminated"></i>25–36 · вылет</span></div>'}
@@ -5072,7 +5072,7 @@ try{
 #ciao-miniapp-root[data-cwtt2-theme]{background:radial-gradient(circle at 50% -10%,rgba(9,27,189,.36),transparent 34%),radial-gradient(circle at 100% 12%,rgba(49,80,255,.12),transparent 28%),linear-gradient(180deg,#040919 0%,#050b1d 46%,#030817 100%)!important}
 #ciao-miniapp-root[data-cwtt2-theme] .header{background:linear-gradient(180deg,rgba(3,8,23,.96),rgba(3,8,23,.76) 78%,transparent)!important}
 #ciao-miniapp-root .cwtt2-screen{position:relative;isolation:isolate}
-#ciao-miniapp-root .cwtt2-screen[data-cwtt2-theme]:before{content:'';position:absolute;z-index:-1;inset:-10px -14px 0;border-radius:20px 20px 0 0;background:linear-gradient(180deg,rgba(var(--cwtt2-rgb,49,80,255),.10),transparent 150px);pointer-events:none}
+#ciao-miniapp-root .cwtt2-screen[data-cwtt2-theme]:before{content:none!important;display:none!important}
 `;
   document.getElementById(st.id)?.remove();document.head.appendChild(st);
 }catch(_e){}
@@ -9635,13 +9635,13 @@ html,body{max-width:100vw!important;overflow-x:hidden!important}
 /* One actual viewport and a measured nav, not cached heights + extra bottom padding. */
 #ciao-miniapp-root[data-cw-design="80"]{position:fixed!important;inset:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;background-attachment:scroll!important}
 #ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) .app{
- position:absolute!important;inset:0 0 var(--ciao-nav-h,80px)!important;
+ position:absolute!important;inset:0!important;
  height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:0!important;overflow:hidden!important;
 }
 #ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) #ciao-main{
  position:absolute!important;inset:48px 0 0!important;flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;
- margin:0!important;padding-top:68px!important;padding-bottom:18px!important;
- scroll-padding-bottom:18px!important;overflow-x:hidden!important;overflow-y:auto!important;
+ margin:0!important;padding-top:68px!important;padding-bottom:calc(var(--ciao-nav-h,80px) + 18px)!important;
+ scroll-padding-bottom:calc(var(--ciao-nav-h,80px) + 18px)!important;overflow-x:hidden!important;overflow-y:auto!important;
  overscroll-behavior-y:none!important;-webkit-overflow-scrolling:auto!important;
 }
 #ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) > .nav{
@@ -9736,6 +9736,76 @@ html,body{background:#070D20!important}
  #ciao-miniapp-root[data-cw-design="80"] .cw8513-next-arrow{width:21px;height:21px}
  #ciao-miniapp-root[data-cw-design="80"] .cw-home-today-team b{font-size:10px!important}
 }
+</style>
+
+<style id="ciao-v8514-floating-navigation-and-tournament-headers">
+/* Full-height scroll canvas: the dock overlays content rather than reserving a colored band. */
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) .app{
+ inset:0!important;
+}
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) #ciao-main{
+ bottom:0!important;
+ padding-bottom:calc(var(--ciao-nav-h,80px) + 18px)!important;
+ scroll-padding-bottom:calc(var(--ciao-nav-h,80px) + 18px)!important;
+}
+#ciao-miniapp-root[data-cw-design="80"].subscription-locked #ciao-main{
+ padding-bottom:18px!important;scroll-padding-bottom:18px!important;
+}
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) > .nav{
+ background:none!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;outline:0!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ pointer-events:none!important;z-index:30!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] > .nav::before,
+#ciao-miniapp-root[data-cw-design="80"] > .nav::after{content:none!important;display:none!important}
+#ciao-miniapp-root[data-cw-design="80"]:not(.cw31-profile-open):not(.match-center-open):not(.club-profile-open) > .nav > .nav-inner{
+ pointer-events:auto!important;box-shadow:0 4px 14px rgba(0,0,0,.18)!important;
+}
+#ciao-miniapp-root[data-cw-design="80"].cw31-profile-open > .nav > .nav-inner{pointer-events:none!important}
+/* The table view must not paint an independent rounded canvas under the brand header. */
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen,
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cwtt2-body{
+ background:none!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen::before,
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen::after{display:none!important;content:none!important}
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open) .header{
+ background:linear-gradient(180deg,#070D20 0%,#070D20 55%,rgba(7,13,32,.97) 72%,rgba(7,13,32,.65) 88%,rgba(7,13,32,0) 100%)!important;
+ box-shadow:none!important;border:0!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] .cwtt2-screen .cw81-screen-head.cw811-clean-title{
+ margin:6px 0 14px!important;padding:0 2px!important;
+}
+/* Same compact editorial heading for all match and prediction competitions. */
+#ciao-miniapp-root[data-cw-design="80"] :is(.cwmt-cover,.cwpred-cover){
+ display:block!important;width:100%!important;min-height:0!important;height:auto!important;
+ padding:2px 0!important;margin:4px 0 14px!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:none!important;background-color:transparent!important;background-image:none!important;
+ overflow:visible!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] :is(.cwmt-cover,.cwpred-cover)::before,
+#ciao-miniapp-root[data-cw-design="80"] :is(.cwmt-cover,.cwpred-cover)::after{content:none!important;display:none!important}
+#ciao-miniapp-root[data-cw-design="80"] :is(.cwmt-cover-row,.cwpred-cover-row){
+ display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important;width:100%!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] :is(.cwmt-cover-row,.cwpred-cover-row) h2{
+ font:800 clamp(16px,4.7vw,23px)/1.25 var(--ds-display)!important;
+ color:var(--ds-text)!important;letter-spacing:-.04em!important;
+ margin:0!important;min-width:0!important;white-space:normal!important;
+ overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] :is(.cwmt-back,.cwpred-back){
+ display:grid!important;place-items:center!important;flex:0 0 40px!important;
+ width:40px!important;height:40px!important;padding:0!important;border-radius:13px!important;
+ background:var(--ds-surface)!important;border:1px solid var(--ds-line)!important;
+ color:var(--ds-text)!important;box-shadow:none!important;cursor:pointer!important;
+ transition:transform .15s ease,background .15s ease!important;
+}
+#ciao-miniapp-root[data-cw-design="80"] :is(.cwmt-back,.cwpred-back) svg{width:20px;height:20px;display:block}
+#ciao-miniapp-root[data-cw-design="80"] :is(.cwmt-back,.cwpred-back):active{transform:scale(.94);background:var(--ds-raised)!important}
 </style>
 </body>
 </html>
