@@ -8166,6 +8166,36 @@ window.__ciao86LoadTools=async function(force=false){
  await __cw209LoadSchedule(force);
  return true;
 };
+
+/* Read-only player comparison: same authenticated leaders endpoint used by Tables. */
+const __cw862PlayerCache=new Map(),__cw862PlayerFlights=new Map();
+window.__ciao86ReadPlayers=async function(comp,force=false){
+ if(!['serie_a','coppa_italia','ucl','uel','uecl'].includes(comp))return [];
+ const prev=__cw862PlayerCache.get(comp);
+ if(!force&&prev&&Date.now()-prev.at<120000)return prev.rows;
+ if(__cw862PlayerFlights.has(comp))return __cw862PlayerFlights.get(comp);
+ const job=(async()=>{
+  let payload=null;
+  if(!force)for(const v of ['scorers','assists','contributions','goal_contributions']){const c=__cwTt2Cache.get(__cwTt2Key(comp,v));if(c?.rows?.length){payload=c;break}}
+  if(!payload){
+   const resp=await fetch(__CWTT_API,{method:'POST',headers:{'content-type':'application/json','x-telegram-init-data':String(initData||'')},body:JSON.stringify({action:'leaders',competition:comp}),cache:'no-store'});
+   payload=await resp.json();if(!resp.ok||!payload?.ok)throw Error('Leaders unavailable');
+  }
+  const num=v=>v==null||v===''||typeof v==='boolean'||!Number.isFinite(Number(v))||Number(v)<0?null:Number(v);
+  const rows=[],seen=new Set();
+  for(const p of payload?.rows||[]){
+   const name=String(__cwRuPlayerName(p.name??p.player_name??'')||'').trim();
+   if(!name)continue;
+   const team=String(__cwRuTeamName(p.team_name??'')||'').trim();
+   const id=String(p.player_id??p.provider_player_id??p.id??(name+'|'+team));
+   if(seen.has(id))continue;seen.add(id);
+   rows.push({id,name,team,goals:num(p.goals),assists:num(p.assists),played:num(p.appearances??p.matches??p.played),minutes:num(p.minutes_played??p.minutes),xg:num(p.xg??p.expected_goals),xa:num(p.xa??p.expected_assists)});
+  }
+  rows.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  __cw862PlayerCache.set(comp,{at:Date.now(),rows});return rows;
+ })().finally(()=>__cw862PlayerFlights.delete(comp));
+ __cw862PlayerFlights.set(comp,job);return job;
+};
 /* ===== /Ciao, Web! v22.5 product polish layer ===== */
 
 })();
@@ -10596,6 +10626,6 @@ html.cw8523-ios #ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.c
 }
 </style>
 <script src="./ciao-quiz-v86.js?v=86.2"></script>
-<script src="./ciao-analytics-v86.js?v=86.2"></script>
+<script src="./ciao-analytics-v86.js?v=86.2.1"></script>
 </body>
 </html>
