@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#070D20">
-<meta name="ciao-build" content="ciao-web-v85-23-20261206">
+<meta name="ciao-build" content="ciao-web-v86-0-20261210">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -1909,10 +1909,9 @@ body.ciao-pronostici-page > #ciao-miniapp-root{
     const innerHeight=Number(window.innerHeight||0);
     const clientHeight=Number(document.documentElement?.clientHeight||0);
     const visualHeight=Number(window.visualViewport?.height||0);
-    const browserHeight=Math.max(innerHeight,clientHeight,visualHeight,0);
-    const telegramHeight=Math.max(live,stable,0);
-    const saneTelegram=(telegramHeight>0&&(browserHeight<=0||telegramHeight<=browserHeight+96))?telegramHeight:0;
-    return Math.max(320,browserHeight,saneTelegram||0);
+    const valid=v=>Number.isFinite(v)&&v>=200;
+    const browser=[visualHeight,innerHeight,clientHeight].filter(valid);
+    return Math.round(browser.length?Math.min(...browser):[live,stable].find(valid)||320);
   }
   function applyViewport(){
     const h=__cw74ViewportHeight();
@@ -8116,6 +8115,17 @@ __cw38H2HHtml=function(d){
 };
 main.addEventListener('click',e=>{if(e.target.closest?.('[data-cw8519-h2h-retry]')){e.preventDefault();__cw38EnsureH2H(true)}});
 
+
+/* v86: reconcile hidden navigation flags with current route after each render. */
+function __cw86NavSync(){
+ if(!matchViewId&&!clubViewId&&!__cwHomeExternalCenter)root.classList.remove('match-center-open','club-profile-open');
+ if(!root.querySelector('[data-cw31-overlay]'))root.classList.remove('cw31-profile-open');
+}
+const __cw86RenderBase=render;
+render=function(...args){__cw86NavSync();const out=__cw86RenderBase.apply(this,args);__cw86NavSync();return out};
+if(typeof MutationObserver==='function'){let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;__cw86NavSync()})}).observe(main,{childList:true})}
+window.addEventListener('pageshow',()=>{applyViewport();__cw86NavSync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyViewport();__cw86NavSync()}});
 /* ===== /Ciao, Web! v22.5 product polish layer ===== */
 
 })();
@@ -10438,7 +10448,7 @@ html.cw8523-ios,html.cw8523-ios body.ciao-pronostici-page{
 html.cw8523-ios body.ciao-pronostici-page>#ciao-miniapp-root[data-cw-design="80"]{
  position:absolute!important;inset:0 0 auto!important;
  height:var(--cw8523-viewport-height,100dvh)!important;
- min-height:100dvh!important;max-height:none!important;
+ min-height:0!important;max-height:none!important;
  padding:0!important;overflow:hidden!important;overscroll-behavior:none!important;
  box-sizing:border-box!important;transform:none!important;
 }
@@ -10475,11 +10485,9 @@ html.cw8523-ios #ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.c
   frame=0;
   const vv=window.visualViewport,de=document.documentElement;
   const w=Math.round(window.innerWidth||de.clientWidth||0);
-  const browser=Math.max(Number(window.innerHeight)||0,Number(de.clientHeight)||0,Number(vv?.height)||0);
-  const stable=Number(tg?.viewportStableHeight)||0;
-  const live=Number(tg?.viewportHeight)||0;
-  const telegram=Math.max(stable,live);
-  const h=Math.round(Math.max(browser,telegram>0&&telegram<=browser+96?telegram:0));
+  const valid=v=>Number.isFinite(v)&&v>=200;
+  const browser=[Number(vv?.height),Number(window.innerHeight),Number(de.clientHeight)].filter(valid);
+  const h=Math.round(browser.length?Math.min(...browser):[Number(tg?.viewportHeight),Number(tg?.viewportStableHeight)].find(valid)||0);
   if(!Number.isFinite(h)||h<200)return;
   // Do not resize the scroll surface during an in-progress touch gesture.
   if(gesture&&lastHeight&&Math.abs(w-lastWidth)<3)return;
@@ -10531,5 +10539,15 @@ html.cw8523-ios #ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.c
  nativeSettings();measure();
 })();
 </script>
+<style id="ciao-v86-navigation">
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open) > .nav{
+ display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:auto 0 0!important;transform:none!important;z-index:30!important;min-height:0!important;background:transparent!important;box-shadow:none!important;border:0!important;
+ padding-bottom:calc(7px + max(env(safe-area-inset-bottom,0px),var(--ciao-safe-bottom,0px)))!important;
+}
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open) > .nav > .nav-inner{
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+}
+</style>
+<script src="./ciao-quiz-v86.js?v=86.0"></script>
 </body>
 </html>
