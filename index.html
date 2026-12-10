@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#070D20">
-<meta name="ciao-build" content="ciao-web-v86-2-20261210">
+<meta name="ciao-build" content="ciao-web-v86-3-20261210">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -8132,7 +8132,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyView
 function __cw862RatingEntry(){
  const host=main.querySelector('[data-cw862-rating-entry]');
  if(matchViewId||clubViewId||__cwHomeExternalCenter||root.classList.contains('subscription-locked')||!['predict','mine'].includes(tab)){host?.remove();return}
- if(host||root.dataset.cw86QuizLoaded!=='1'||!S||!main.children.length||main.querySelector('.cw38-skeleton-screen,.cw73-deliberate-loading'))return;
+ if(host||root.dataset.cw86QuizEnabled!=='1'||root.dataset.cw86QuizLoaded!=='1'||!S||!main.children.length||main.querySelector('.cw38-skeleton-screen,.cw73-deliberate-loading'))return;
  const b=document.createElement('button');b.type='button';b.className='cw86-launch';b.dataset.cw862RatingEntry='1';
  b.innerHTML='<span class="cw86-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v5a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 5 4M16 5h4v2a4 4 0 0 1-5 4M12 12v5M7 21h10M9 17h6v4"/></svg></span><span><b>Рейтинг прогнозистов</b><small>Общая таблица и статистика участников</small></span><span class="cw86-arrow" aria-hidden="true">→</span>';
  const target=main.querySelector('.cw81-screen-head,.cwpred-hub-title,.cw-home-user-card,.hero');
@@ -8142,7 +8142,7 @@ root.addEventListener('click',e=>{if(e.target.closest?.('[data-cw862-rating-entr
 function __cw862NavState(){
  const b=root.querySelector('.nav [data-tab="mine"]');
  if(!b)return;
- if(tab==='table'&&root.dataset.cw86QuizLoaded==='1'){b.classList.add('active');b.setAttribute('aria-current','page')}
+ if(tab==='table'&&root.dataset.cw86QuizEnabled==='1'&&root.dataset.cw86QuizLoaded==='1'){b.classList.add('active');b.setAttribute('aria-current','page')}
 }
 const __cw862RenderBase=render;
 render=function(...args){const result=__cw862RenderBase.apply(this,args);__cw862NavState();requestAnimationFrame(__cw862RatingEntry);return result};
@@ -10609,10 +10609,11 @@ html.cw8523-ios #ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.c
  nativeSettings();measure();
 })();
 </script>
+<script>window.__ciao86Features=Object.freeze({quiz:false,simulator:false});</script>
 <style id="ciao-v86-navigation">
-#ciao-miniapp-root[data-cw-design="80"][data-cw86-quiz-loaded="1"] > .nav [data-cw86-rating-nav]{display:none!important}
-#ciao-miniapp-root:not([data-cw86-quiz-loaded="1"]) > .nav [data-q-nav]{display:none!important}
-#ciao-miniapp-root[data-cw-design="80"] > .nav [data-q-nav]{order:4}
+#ciao-miniapp-root[data-cw-design="80"][data-cw86-quiz-enabled="1"][data-cw86-quiz-loaded="1"] > .nav [data-cw86-rating-nav]{display:none!important}
+#ciao-miniapp-root:not([data-cw86-quiz-enabled="1"]) > .nav [data-q-nav],#ciao-miniapp-root:not([data-cw86-quiz-enabled="1"]) [data-q-launch],#ciao-miniapp-root:not([data-cw86-quiz-enabled="1"]) [data-cw862-rating-entry],#ciao-miniapp-root:not([data-cw86-quiz-loaded="1"]) > .nav [data-q-nav],#ciao-miniapp-root:not([data-cw86-simulator-enabled="1"]) [data-t-open="sim"]{display:none!important}
+#ciao-miniapp-root[data-cw-design="80"] > .nav [data-q-nav],#ciao-miniapp-root[data-cw-design="80"] > .nav [data-cw86-rating-nav]{order:4}
 #ciao-miniapp-root[data-cw-design="80"] > .nav [data-tab="profile"]{order:5}
 #ciao-miniapp-root[data-cw-design="80"] > .nav [data-tab="calendar"]{order:2}
 #ciao-miniapp-root[data-cw-design="80"] > .nav [data-tab="seriea"]{order:3}
@@ -10626,7 +10627,7 @@ html.cw8523-ios #ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.c
  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
 }
 </style>
-<script src="./ciao-quiz-v86.js?v=86.2.1"></script>
-<script src="./ciao-analytics-v86.js?v=86.2.1"></script>
+<script src="./ciao-quiz-v86.js?v=86.3"></script>
+<script src="./ciao-analytics-v86.js?v=86.3"></script>
 </body>
 </html>
