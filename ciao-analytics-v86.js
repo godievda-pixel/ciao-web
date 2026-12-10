@@ -25,7 +25,7 @@ const css=document.createElement('style');css.textContent=
 '#ciao-miniapp-root .cw86-tools .cw86-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}'+
 '#ciao-miniapp-root .cw86-tools .cw86-actions button{flex:1;margin:0}';
 document.head.append(css);
-let overlay=null,locked=[],previousFocus=null,screen='menu',data=null,loading=false,error='',scores=new Map(),round=null,first=null,second=null,requestId=0;
+let overlay=null,locked=[],previousFocus=null,screen='menu',data=null,loading=false,error='',scores=new Map(),round=null,first=null,second=null,requestId=0,playerRows=[],playerA='',playerB='',comp='serie_a',playerError='';
 function snapshot(){return window.__ciao86ReadTools?.()||{rows:[],fixtures:[]}}
 function open(){
  if(overlay||root.classList.contains('cw86-quiz-open'))return;
@@ -90,8 +90,28 @@ async function load(force=false){
  catch(_){if(id!==requestId||!overlay)return;error='Не удалось обновить данные.'}
  finally{if(id===requestId&&overlay){loading=false;draw()}}
 }
+const comps=[['serie_a','Серия А'],['coppa_italia','Кубок Италии'],['ucl','Лига чемпионов'],['uel','Лига Европы'],['uecl','Лига конференций']];
+function playerCompare(){
+ const header='<h2>Сравнение футболистов</h2><p>Данные текущего сезона из списка лидеров выбранного турнира.</p><label>Турнир <select data-t-player-comp>'+comps.map(([k,n])=>'<option value="'+k+'" '+(comp===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
+ if(loading)return header+'<p class="cw86-status">Загружаем статистику…</p>';
+ if(playerRows.length<2)return header+'<div class="cw86-panel"><p>'+esc(playerError||'Недостаточно данных для сравнения.')+'</p><button class="cw86-primary" data-t-player-retry>Повторить</button></div>';
+ const ids=playerRows.map(r=>r.id);
+ if(!ids.includes(playerA))playerA=ids[0];if(!ids.includes(playerB)||playerB===playerA)playerB=ids.find(x=>x!==playerA);
+ const a=playerRows.find(r=>r.id===playerA),b=playerRows.find(r=>r.id===playerB);
+ const select=(id,attr)=>'<select '+attr+' aria-label="Выбрать футболиста">'+playerRows.map(r=>'<option value="'+esc(r.id)+'" '+(r.id===id?'selected':'')+'>'+esc(r.name+(r.team?' · '+r.team:''))+'</option>').join('')+'</select>';
+ const per=(r,k)=>r[k]!=null&&r.minutes>0?(90*r[k]/r.minutes).toFixed(2):null;
+ const sum=r=>r.goals!=null&&r.assists!=null?r.goals+r.assists:null;
+ const values=[['Клуб',a.team,b.team],['Голы',a.goals,b.goals],['Передачи',a.assists,b.assists],['Гол + пас',sum(a),sum(b)],['Матчи',a.played,b.played],['Минуты',a.minutes,b.minutes],['Голы / 90',per(a,'goals'),per(b,'goals')],['xG',a.xg,b.xg],['xA',a.xa,b.xa]];
+ return header+'<div class="cw86-cmp">'+select(playerA,'data-t-player-a')+select(playerB,'data-t-player-b')+'</div><div class="cw86-panel">'+values.map(([n,x,y])=>'<div class="cw86-cmp-row"><b>'+esc(x??'—')+'</b><span>'+n+'</span><b>'+esc(y??'—')+'</b></div>').join('')+'</div><p>«—» означает отсутствие данных, а не нулевое значение. Сравнение ограничено футболистами из доступного списка лидеров.</p>';
+}
+async function loadPlayers(force=false){
+ const id=++requestId;loading=true;playerRows=[];playerError='';draw();
+ try{const rows=await window.__ciao86ReadPlayers?.(comp,force);if(id!==requestId||!overlay)return;playerRows=Array.isArray(rows)?rows:[]}
+ catch(_){if(id!==requestId||!overlay)return;playerError='Не удалось загрузить статистику.'}
+ finally{if(id===requestId&&overlay){loading=false;draw()}}
+}
 function draw(){
- if(!overlay)return;const body=screen==='sim'?simulator():screen==='compare'?comparison():'<div class="cw86-hero"><span>CIAO · ANALYTICS</span><h2>Футбольная аналитика</h2><p>Сравни клубы и создай свой сценарий чемпионата.</p></div><button class="cw86-option" data-t-open="sim"><b>Симулятор Серии А</b><small>Счета матчей и предварительная таблица</small></button><button class="cw86-option" data-t-open="compare"><b>Сравнение клубов</b><small>Очки, голы, результативность и форма сезона</small></button>';
+ if(!overlay)return;const body=screen==='sim'?simulator():screen==='compare'?comparison():screen==='players'?playerCompare():'<div class="cw86-hero"><span>CIAO · ANALYTICS</span><h2>Футбольная аналитика</h2><p>Сравни клубы и создай свой сценарий чемпионата.</p></div><button class="cw86-option" data-t-open="sim"><b>Симулятор Серии А</b><small>Счета матчей и предварительная таблица</small></button><button class="cw86-option" data-t-open="compare"><b>Сравнение клубов</b><small>Очки, голы, результативность и форма сезона</small></button><button class="cw86-option" data-t-open="players"><b>Сравнение футболистов</b><small>Голы, передачи и другие доступные показатели</small></button>';
  overlay.innerHTML='<header class="cw86-head"><button type="button" aria-label="Назад" data-t-close>←</button><strong>Ciao, Analytics!</strong><span>DATA</span></header><div class="cw86-body">'+body+'</div>'
 }
 function mount(){
@@ -100,11 +120,11 @@ function mount(){
  const b=document.createElement('button');b.type='button';b.className='cw86-launch';b.dataset.tLaunch='1';b.innerHTML='<span class="cw86-mark">A</span><span><b>Ciao, Analytics!</b><small>Симулятор и сравнение клубов</small></span><span class="cw86-arrow" aria-hidden="true">→</span>';
  const quiz=main.querySelector('[data-q-launch]');if(quiz)quiz.after(b);else main.prepend(b)
 }
-root.addEventListener('click',e=>{const b=e.target.closest?.('[data-t-launch],[data-t-close],[data-t-open],[data-t-retry],[data-t-reset]');if(!b)return;e.preventDefault();
+root.addEventListener('click',e=>{const b=e.target.closest?.('[data-t-launch],[data-t-close],[data-t-open],[data-t-retry],[data-t-reset],[data-t-player-retry]');if(!b)return;e.preventDefault();
  if(b.hasAttribute('data-t-launch'))open();else if(b.hasAttribute('data-t-close')){if(screen!=='menu'){requestId++;loading=false;screen='menu';draw()}else close()}
- else if(b.hasAttribute('data-t-open')){screen=b.dataset.tOpen;data=snapshot();draw();if(screen==='sim'&&checkCalendar(data))load()}
- else if(b.hasAttribute('data-t-retry'))load(true);else if(b.hasAttribute('data-t-reset')){scores.clear();draw()}});
-root.addEventListener('change',e=>{if(!overlay||!overlay.contains(e.target))return;const t=e.target;if(t.hasAttribute('data-t-round')){round=Number(t.value);draw()}else if(t.hasAttribute('data-t-first')){first=t.value;draw()}else if(t.hasAttribute('data-t-second')){second=t.value;draw()}});
+ else if(b.hasAttribute('data-t-open')){screen=b.dataset.tOpen;data=snapshot();draw();if(screen==='sim'&&checkCalendar(data))load();else if(screen==='players')loadPlayers()}
+ else if(b.hasAttribute('data-t-player-retry'))loadPlayers(true);else if(b.hasAttribute('data-t-retry'))load(true);else if(b.hasAttribute('data-t-reset')){scores.clear();draw()}});
+root.addEventListener('change',e=>{if(!overlay||!overlay.contains(e.target))return;const t=e.target;if(t.hasAttribute('data-t-round')){round=Number(t.value);draw()}else if(t.hasAttribute('data-t-first')){first=t.value;draw()}else if(t.hasAttribute('data-t-second')){second=t.value;draw()}else if(t.hasAttribute('data-t-player-comp')){comp=t.value;playerA=playerB='';loadPlayers()}else if(t.hasAttribute('data-t-player-a')){playerA=t.value;draw()}else if(t.hasAttribute('data-t-player-b')){playerB=t.value;draw()}});
 root.addEventListener('input',e=>{const t=e.target;if(!overlay||!t.hasAttribute('data-t-score'))return;const v=t.value;if(v!==''&&(!Number.isInteger(Number(v))||Number(v)<0||Number(v)>20)){t.value='';}const id=t.dataset.tScore,s=scores.get(id)||{h:'',a:''};s[t.dataset.side]=t.value;scores.set(id,s);const node=overlay.querySelector('[data-t-table]');if(node)node.innerHTML=tableHtml()});
 root.addEventListener('keydown',e=>{if(!overlay)return;if(e.key==='Escape'){e.preventDefault();close()}if(e.key==='Tab'){const items=[...overlay.querySelectorAll('button:not(:disabled),select,input')];if(!items.length)return;if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}}});
 let pending=false;function queue(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;mount()})}
