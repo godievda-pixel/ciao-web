@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#070D20">
-<meta name="ciao-build" content="ciao-web-v86-0-20261210">
+<meta name="ciao-build" content="ciao-web-v86-1-20261210">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -8126,6 +8126,24 @@ render=function(...args){__cw86NavSync();const out=__cw86RenderBase.apply(this,a
 if(typeof MutationObserver==='function'){let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;__cw86NavSync()})}).observe(main,{childList:true})}
 window.addEventListener('pageshow',()=>{applyViewport();__cw86NavSync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyViewport();__cw86NavSync()}});
+
+/* Read-only analytics bridge: no authentication or user information exposed. */
+window.__ciao86ReadTools=function(){
+ const num=x=>x==null||x===''||typeof x==='boolean'?null:Number.isFinite(Number(x))?Number(x):null;
+ const raw=S?.serie_a_table?.rows||[];
+ const rows=raw.map(r=>({id:String(r.team_id??r.local_team_id??''),name:String(__cwRuTeamName(r.team_name??r.name??'')),position:num(r.position),played:num(r.played),points:num(r.points),gf:num(r.goals_for),ga:num(r.goals_against)}));
+ const fixtures=[];
+ for(const round of __cw209Schedule?.rounds||[])for(const m of round.matches||[]){
+  const id=String(m.id??m.match_id??''),h=String(m.home?.id??m.home?.team_id??''),a=String(m.away?.id??m.away?.team_id??'');
+  fixtures.push({id,h,a,round:num(round.number),status:__cw35LiveState(m)});
+ }
+ return {rows,fixtures};
+};
+window.__ciao86LoadTools=async function(force=false){
+ if(force||!S?.serie_a_table?.rows?.length){try{await __cw11RefreshSerieA(true)}catch(_e){}}
+ await __cw209LoadSchedule(force);
+ return true;
+};
 /* ===== /Ciao, Web! v22.5 product polish layer ===== */
 
 })();
@@ -10540,14 +10558,15 @@ html.cw8523-ios #ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.c
 })();
 </script>
 <style id="ciao-v86-navigation">
-#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open) > .nav{
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open):not(.cw86-tools-open) > .nav{
  display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:auto 0 0!important;transform:none!important;z-index:30!important;min-height:0!important;background:transparent!important;box-shadow:none!important;border:0!important;
  padding-bottom:calc(7px + max(env(safe-area-inset-bottom,0px),var(--ciao-safe-bottom,0px)))!important;
 }
-#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open) > .nav > .nav-inner{
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open):not(.cw86-tools-open) > .nav > .nav-inner{
  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
 }
 </style>
-<script src="./ciao-quiz-v86.js?v=86.0"></script>
+<script src="./ciao-quiz-v86.js?v=86.1"></script>
+<script src="./ciao-analytics-v86.js?v=86.1"></script>
 </body>
 </html>
