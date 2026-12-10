@@ -6,8 +6,7 @@ if(!root||!main||root.dataset.cw86ToolsLoaded)return;root.dataset.cw86ToolsLoade
 const simulatorEnabled=window.__ciao86Features?.simulator===true;root.dataset.cw86SimulatorEnabled=simulatorEnabled?'1':'0';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const css=document.createElement('style');css.textContent=
-'#ciao-miniapp-root .cw86-tools{position:absolute;inset:0;z-index:10001;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 85% 0%,#203a80,#070d20 58%);color:#f4f7ff}'+
-'#ciao-miniapp-root.cw86-tools-open > .nav{visibility:hidden!important;pointer-events:none!important}'+
+'#ciao-miniapp-root .cw86-tools{position:relative;display:block;width:100%;min-width:0;background:transparent;color:#f4f7ff}'+
 '#ciao-miniapp-root .cw86-tools .cw86-body{padding-top:12px}'+
 '#ciao-miniapp-root .cw86-tools h2{font:800 19px/1.4 Unbounded,sans-serif;margin:8px 0 12px}'+
 '#ciao-miniapp-root .cw86-tools h3{font:750 13px/1.4 Unbounded,sans-serif;margin:8px 0}'+
@@ -26,16 +25,16 @@ const css=document.createElement('style');css.textContent=
 '#ciao-miniapp-root .cw86-tools .cw86-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}'+
 '#ciao-miniapp-root .cw86-tools .cw86-actions button{flex:1;margin:0}';
 document.head.append(css);
-let overlay=null,locked=[],previousFocus=null,screen='menu',data=null,loading=false,error='',scores=new Map(),round=null,first=null,second=null,requestId=0,playerRows=[],playerA='',playerB='',comp='serie_a',playerError='',picker=null,playerCoverage=null;
+let overlay=null,screen='menu',data=null,loading=false,error='',scores=new Map(),round=null,first=null,second=null,requestId=0,playerRows=[],playerA='',playerB='',playerError='',picker=null,playerCoverage=null;
 function snapshot(){return window.__ciao86ReadTools?.()||{rows:[],fixtures:[]}}
 function open(){
- if(overlay||root.matches('.cw86-quiz-open,.subscription-locked,.match-center-open,.club-profile-open,.cw31-profile-open'))return;
- previousFocus=document.activeElement;picker=null;screen='menu';data=snapshot();error='';loading=false;
- overlay=document.createElement('section');overlay.className='cw86-tools';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Аналитика Ciao Web');
- locked=[...root.children].filter(e=>e.matches('.app,.nav')).map(e=>[e,e.hasAttribute('inert')]);locked.forEach(([e])=>e.setAttribute('inert',''));
- root.append(overlay);root.classList.add('cw86-tools-open');draw();overlay.querySelector('[data-t-close]')?.focus()
+ if(overlay?.isConnected)return;
+ requestId++;picker=null;screen='menu';data=snapshot();error='';loading=false;
+ overlay=document.createElement('section');overlay.className='cw86-tools cw866-inline';overlay.setAttribute('aria-label','Аналитика Ciao Web');
+ main.replaceChildren(overlay);main.scrollTop=0;draw();
 }
-function close(){if(!overlay)return;picker=null;requestId++;overlay.remove();overlay=null;root.classList.remove('cw86-tools-open');locked.forEach(([e,was])=>{if(!was)e.removeAttribute('inert')});locked=[];(previousFocus?.isConnected?previousFocus:root.querySelector('[data-t-launch]'))?.focus()}
+function close(){if(!overlay)return;picker=null;requestId++;overlay.remove();overlay=null;loading=false;}
+window.__ciao866AnalyticsRender=open;window.__ciao866AnalyticsLeave=close;
 function rowId(x){return String(x.id)}
 function validRows(rows){return Array.isArray(rows)&&rows.length===20&&new Set(rows.map(rowId)).size===20&&rows.every(r=>r.id&&r.name&&Number.isInteger(r.played)&&r.played>=0&&r.played<=38&&Number.isInteger(r.points)&&Number.isInteger(r.gf)&&Number.isInteger(r.ga)&&r.gf>=0&&r.ga>=0)}
 function checkCalendar(d){
@@ -62,7 +61,7 @@ function projected(){
 }
 
 function icon(name){
- const d={analytics:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7 16v-3m5 3V8m5 8v-5"/><path d="m7 9 5-4 5 2"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',shield:'<path d="m12 3 8 3v6c0 5-5 8-8 9-3-1-8-4-8-9V6z"/>',swap:'<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',back:'<path d="M19 12H5m7-7-7 7 7 7"/>',arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',table:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M3 14h18M9 9v11"/>',reset:'<path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/>',compare:'<path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/>',player:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14m-7-7v14"/>'};
+ const d={analytics:'<path d="M3 20h18M5 16v-3m5 3V9m5 7v-4m5 4V5M4 8l5-4 5 3 6-5"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',shield:'<path d="m12 3 8 3v6c0 5-5 8-8 9-3-1-8-4-8-9V6z"/>',swap:'<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',back:'<path d="M19 12H5m7-7-7 7 7 7"/>',arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',table:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M3 14h18M9 9v11"/>',reset:'<path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/>',compare:'<path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/>',player:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14m-7-7v14"/>'};
  return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(d[name]||d.compare)+'</svg>'
 }
 function toolCard(key,title,desc){return '<button type="button" class="cw86-option cw863-tool-card" data-t-open="'+key+'"><span class="cw863-mode-icon">'+icon(key==='sim'?'table':key==='players'?'player':'compare')+'</span><span><b>'+title+'</b><small>'+desc+'</small></span><i>'+icon('arrow')+'</i></button>'}
@@ -134,13 +133,12 @@ async function load(force=false){
  catch(_){if(id!==requestId||!overlay)return;error='Не удалось обновить данные.'}
  finally{if(id===requestId&&overlay){loading=false;draw()}}
 }
-const comps=[['serie_a','Серия А'],['coppa_italia','Кубок Италии'],['ucl','Лига чемпионов'],['uel','Лига Европы'],['uecl','Лига конференций']];
 
 function playerCompare(){
- const header=sectionTitle('Сравнение футболистов','Статистика текущего сезона',comp)+'<div class="cw864-competition-strip" role="group" aria-label="Турнир">'+comps.map(([k,n])=>'<button type="button" data-t-comp="'+k+'" aria-pressed="'+(comp===k)+'" class="'+(comp===k?'active':'')+'">'+compLogo(k)+'<span>'+n+'</span></button>').join('')+'</div>';
- if(loading)return header+'<p class="cw86-status">'+(comp==='serie_a'?'Загружаем составы клубов Серии А…':'Загружаем статистику…')+'</p>';
+ const header=sectionTitle('Сравнение футболистов','Серия А · текущий сезон','serie_a');
+ if(loading)return header+'<p class="cw86-status">Загружаем составы клубов Серии А…</p>';
  if(playerRows.length<2)return header+'<div class="cw86-panel"><p>'+esc(playerError||'Недостаточно данных для сравнения.')+'</p><button class="cw86-primary" data-t-player-retry>Повторить</button></div>';
- const coverage=playerCoverage?.kind==='rosters'?(playerCoverage.complete?'Составы 20 клубов Серии А · '+playerRows.length+' игроков':'Загружено составов: '+playerCoverage.loaded+' из '+(playerCoverage.total||20)+' · каталог неполный'):'Список статистических лидеров турнира';
+ const coverage=playerCoverage?.kind==='rosters'?(playerCoverage.complete?'Составы 20 клубов Серии А · '+playerRows.length+' игроков':'Загружено составов: '+playerCoverage.loaded+' из '+(playerCoverage.total||20)+' · каталог неполный'):'Статистические лидеры Серии А';
  const coverageHtml='<div class="cw86-status">'+esc(coverage)+(playerCoverage?.kind==='rosters'&&!playerCoverage.complete?' <button type="button" class="cw86-option" data-t-player-retry>Повторить загрузку</button>':'')+'</div>';
  const ids=playerRows.map(rowId);if(!ids.includes(playerA))playerA='';if(!ids.includes(playerB)||playerB===playerA)playerB='';
  const a=playerRows.find(r=>r.id===playerA),b=playerRows.find(r=>r.id===playerB),top=header+coverageHtml+pair(a,b,'player');
@@ -148,35 +146,27 @@ function playerCompare(){
  const per=(r,k)=>r[k]!=null&&r.minutes>0?(90*r[k]/r.minutes).toFixed(2):null;
  const sum=r=>r.goals!=null&&r.assists!=null?r.goals+r.assists:null;
  const values=[['Голы',a.goals,b.goals],['Передачи',a.assists,b.assists],['Гол + пас',sum(a),sum(b)],['Матчи',a.played,b.played],['Минуты',a.minutes,b.minutes],['Голы / 90',per(a,'goals'),per(b,'goals')],['xG',a.xg,b.xg],['xA',a.xa,b.xa]];
- return top+'<div class="cw863-heading"><h3>Статистика сезона</h3></div>'+metricRows(values)+'<p class="cw863-note">«—» означает отсутствие данных. Данные зависят от покрытия источника и выбранного турнира.</p>';
+ return top+'<div class="cw863-heading"><h3>Статистика сезона</h3></div>'+metricRows(values)+'<p class="cw863-note">«—» означает отсутствие данных. Данные только Серии А; полнота зависит от источника.</p>';
 }
 async function loadPlayers(force=false){
  const id=++requestId;loading=true;playerRows=[];playerError='';playerCoverage=null;draw();
- try{const result=await window.__ciao86ReadPlayers?.(comp,force);if(id!==requestId||!overlay)return;playerRows=Array.isArray(result)?result:Array.isArray(result?.rows)?result.rows:[];playerCoverage=result?.coverage||null}
+ try{const result=await window.__ciao86ReadPlayers?.('serie_a',force);if(id!==requestId||!overlay)return;playerRows=Array.isArray(result)?result:Array.isArray(result?.rows)?result.rows:[];playerCoverage=result?.coverage||null}
  catch(_){if(id!==requestId||!overlay)return;playerError='Не удалось загрузить статистику.'}
  finally{if(id===requestId&&overlay){loading=false;draw()}}
 }
 function draw(){
- if(!overlay)return;const body=picker?pickerHtml():screen==='sim'&&simulatorEnabled?simulator():screen==='compare'?comparison():screen==='players'?playerCompare():'<section class="cw863-sim-hero"><div class="cw863-kicker"><i></i> CIAO · ANALYTICS</div><div class="cw864-hero-icon">'+icon('analytics')+'</div><h2>Футбол<br>в цифрах</h2><p>Сравнивайте клубы и футболистов по доступным данным текущего сезона.</p><div class="cw863-tricolor"><i></i><i></i><i></i></div></section><div class="cw863-heading"><h3>Инструменты</h3></div>'+toolCard('compare','Сравнение клубов','Таблица и результативность сезона')+toolCard('players','Сравнение футболистов','Голы, передачи и другие показатели')+(simulatorEnabled?toolCard('sim','Симулятор Серии А','Счета матчей и предварительная таблица'):'');
- overlay.innerHTML='<header class="cw86-head cw863-head"><button type="button" aria-label="Назад" data-t-close>'+icon('back')+'</button><div class="cw863-head-title"><strong>Ciao, Analytics!</strong><small>Итальянский футбол</small></div><span class="cw864-header-icon">'+icon('analytics')+'</span></header><div class="cw86-body cw863-body">'+body+'</div>'
+ if(!overlay)return;const body=picker?pickerHtml():screen==='sim'&&simulatorEnabled?simulator():screen==='compare'?comparison():screen==='players'?playerCompare():'<section class="cw863-sim-hero"><div class="cw863-kicker"><i></i> CIAO · ANALYTICS</div><div class="cw864-hero-icon">'+icon('analytics')+'</div><h2>Футбол<br>в цифрах</h2><p>Сравнивайте клубы и футболистов по статистике Серии А текущего сезона.</p><div class="cw863-tricolor"><i></i><i></i><i></i></div></section><div class="cw863-heading"><h3>Инструменты</h3></div>'+toolCard('compare','Сравнение клубов','Таблица и результативность сезона')+toolCard('players','Сравнение футболистов','Голы, передачи и другие показатели')+(simulatorEnabled?toolCard('sim','Симулятор Серии А','Счета матчей и предварительная таблица'):'');
+ const back=picker||screen!=='menu'?'<button type="button" class="cw866-back" data-t-close aria-label="Назад">'+icon('back')+'<span>Назад</span></button>':'';
+ overlay.innerHTML=(screen==='menu'&&!picker?'<div class="cw81-screen-head cw811-clean-title"><h2>Аналитика</h2></div>':back)+body;
 }
-function mount(){
- const old=main.querySelector('[data-t-launch]'),home=root.dataset.cwScreen==='predict'&&!root.matches('.match-center-open,.club-profile-open,.subscription-locked');
- if(!home){old?.remove();return}if(old||!main.children.length||main.querySelector('.cw38-skeleton-screen,.cw73-deliberate-loading'))return;
- const b=document.createElement('button');b.type='button';b.className='cw86-launch cw864-launch';b.dataset.tLaunch='1';b.innerHTML='<span class="cw86-mark cw864-launch-icon">'+icon('analytics')+'</span><span><b>Ciao, Analytics!</b><small>Сравнение клубов и футболистов</small></span><span class="cw86-arrow" aria-hidden="true">'+icon('arrow')+'</span>';
- const quiz=main.querySelector('[data-q-launch]');if(quiz)quiz.after(b);else main.prepend(b)
-}
-root.addEventListener('click',e=>{const b=e.target.closest?.('[data-t-launch],[data-t-close],[data-t-open],[data-t-retry],[data-t-reset],[data-t-player-retry],[data-t-pick],[data-t-pick-id],[data-t-comp]');if(!b)return;e.preventDefault();
- if(b.hasAttribute('data-t-launch'))open();else if(b.hasAttribute('data-t-close')){if(picker){picker=null;draw();return}if(screen!=='menu'){requestId++;loading=false;screen='menu';draw()}else close()}
- else if(b.hasAttribute('data-t-open')){if(!['sim','compare','players'].includes(b.dataset.tOpen)||(b.dataset.tOpen==='sim'&&!simulatorEnabled))return;screen=b.dataset.tOpen;data=snapshot();draw();if(screen==='sim'&&checkCalendar(data))load();else if(screen==='players')loadPlayers();else if(screen==='compare'&&!validRows(data.rows))load()}
- else if(b.hasAttribute('data-t-pick')){const [kind,idx]=b.dataset.tPick.split(':');if(!['club','player'].includes(kind)||!['0','1'].includes(idx))return;picker={kind,slot:Number(idx),query:''};draw();overlay.querySelector('[data-t-search]')?.focus()}
+root.addEventListener('click',e=>{const b=e.target.closest?.('[data-t-close],[data-t-open],[data-t-retry],[data-t-reset],[data-t-player-retry],[data-t-pick],[data-t-pick-id]');if(!b||!overlay?.contains(b))return;e.preventDefault();
+ if(b.hasAttribute('data-t-close')){main.scrollTop=0;if(picker){picker=null;draw();return}if(screen!=='menu'){requestId++;loading=false;screen='menu';draw()}}
+ else if(b.hasAttribute('data-t-open')){if(!['sim','compare','players'].includes(b.dataset.tOpen)||(b.dataset.tOpen==='sim'&&!simulatorEnabled))return;screen=b.dataset.tOpen;data=snapshot();main.scrollTop=0;draw();if(screen==='sim'&&checkCalendar(data))load();else if(screen==='players')loadPlayers();else if(screen==='compare'&&!validRows(data.rows))load()}
+ else if(b.hasAttribute('data-t-pick')){const [kind,idx]=b.dataset.tPick.split(':');if(!['club','player'].includes(kind)||!['0','1'].includes(idx))return;picker={kind,slot:Number(idx),query:''};main.scrollTop=0;draw();overlay.querySelector('[data-t-search]')?.focus()}
  else if(b.hasAttribute('data-t-pick-id')&&picker){const id=b.dataset.tPickId,rows=picker.kind==='club'?data.rows:playerRows;if(!rows.some(r=>rowId(r)===id))return;if(picker.kind==='club'){if(picker.slot===0&&id!==second)first=id;else if(picker.slot===1&&id!==first)second=id}else{if(picker.slot===0&&id!==playerB)playerA=id;else if(picker.slot===1&&id!==playerA)playerB=id}picker=null;draw()}
- else if(b.hasAttribute('data-t-comp')){if(!comps.some(([k])=>k===b.dataset.tComp)||comp===b.dataset.tComp)return;comp=b.dataset.tComp;playerA=playerB='';picker=null;loadPlayers()}
  else if(b.hasAttribute('data-t-player-retry'))loadPlayers(true);else if(b.hasAttribute('data-t-retry'))load(true);else if(b.hasAttribute('data-t-reset')){scores.clear();draw()}});
-root.addEventListener('change',e=>{if(!overlay||!overlay.contains(e.target))return;const t=e.target;if(t.hasAttribute('data-t-round')){round=Number(t.value);draw()}else if(t.hasAttribute('data-t-first')){first=t.value;draw()}else if(t.hasAttribute('data-t-second')){second=t.value;draw()}else if(t.hasAttribute('data-t-player-comp')){comp=t.value;playerA=playerB='';loadPlayers()}else if(t.hasAttribute('data-t-player-a')){playerA=t.value;draw()}else if(t.hasAttribute('data-t-player-b')){playerB=t.value;draw()}});
+root.addEventListener('change',e=>{if(!overlay||!overlay.contains(e.target))return;const t=e.target;if(t.hasAttribute('data-t-round')){round=Number(t.value);draw()}else if(t.hasAttribute('data-t-first')){first=t.value;draw()}else if(t.hasAttribute('data-t-second')){second=t.value;draw()}else if(t.hasAttribute('data-t-player-a')){playerA=t.value;draw()}else if(t.hasAttribute('data-t-player-b')){playerB=t.value;draw()}});
 root.addEventListener('input',e=>{const t=e.target;if(!overlay||!overlay.contains(t))return;if(t.hasAttribute('data-t-search')&&picker){picker.query=t.value;const list=overlay.querySelector('[data-t-results]');if(list)list.innerHTML=pickerList();return}if(!t.hasAttribute('data-t-score'))return;const v=t.value;if(v!==''&&(!Number.isInteger(Number(v))||Number(v)<0||Number(v)>20)){t.value='';}const id=t.dataset.tScore,s=scores.get(id)||{h:'',a:''};s[t.dataset.side]=t.value;scores.set(id,s);const node=overlay.querySelector('[data-t-table]');if(node)node.innerHTML=tableHtml()});
-root.addEventListener('keydown',e=>{if(!overlay)return;if(e.key==='Escape'){e.preventDefault();if(picker){picker=null;draw()}else close()}if(e.key==='Tab'){const items=[...overlay.querySelectorAll('button:not(:disabled),select,input')];if(!items.length)return;if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus()}}});
+root.addEventListener('keydown',e=>{if(!overlay?.isConnected||e.key!=='Escape'||(!picker&&screen==='menu'))return;e.preventDefault();main.scrollTop=0;if(picker)picker=null;else{requestId++;loading=false;screen='menu'}draw()});
 root.addEventListener('error',e=>{const img=e.target;if(!img?.hasAttribute?.('data-t-crest'))return;if(img.dataset.next){img.src=img.dataset.next;img.dataset.next=img.dataset.last||'';img.dataset.last=''}else{img.remove();}},true);
-let pending=false;function queue(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;mount()})}
-const obs=new MutationObserver(queue);obs.observe(main,{childList:true});obs.observe(root,{attributes:true,attributeFilter:['data-cw-screen','class']});queue();
 })();
