@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#070D20">
-<meta name="ciao-build" content="ciao-web-v86-3-20261210">
+<meta name="ciao-build" content="ciao-web-v86-4-20261210">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -8150,10 +8150,17 @@ if(typeof MutationObserver==='function'){let pending=false;new MutationObserver(
 requestAnimationFrame(__cw862RatingEntry);
 
 /* Read-only analytics bridge: no authentication or user information exposed. */
+function __cw864Crests(r,catalogRow=null){
+ const emoji=String(r?.local_custom_emoji_id??r?.custom_emoji_id??catalogRow?.custom_emoji_id??'').trim();
+ const providerId=Number(r?.provider_team_id??r?.bsd_team_id??catalogRow?.bsd_team_id??catalogRow?.provider_team_id)||0;
+ return [...new Set([emoji?API_BASE+'?asset=emoji&id='+encodeURIComponent(emoji):'',r?.crest_url,catalogRow?.crest_url,providerId?'https://sports.bzzoiro.com/img/team/'+providerId+'/?bg=transparent':''].filter(u=>typeof u==='string'&&/^https:\/\//i.test(u)))].slice(0,3)
+}
+window.__ciao86CompetitionLogo=function(key){return __cw82CompetitionLogo(key)};
 window.__ciao86ReadTools=function(){
  const num=x=>x==null||x===''||typeof x==='boolean'?null:Number.isFinite(Number(x))?Number(x):null;
  const raw=S?.serie_a_table?.rows||[];
- const rows=raw.map(r=>({id:String(r.team_id??r.local_team_id??''),name:String(__cwRuTeamName(r.team_name??r.name??'')),position:num(r.position),played:num(r.played),points:num(r.points),gf:num(r.goals_for),ga:num(r.goals_against)}));
+ const catalog=__cw16TeamCatalog(),byId=new Map(catalog.map(t=>[String(t.id??t.team_id??''),t]));
+ const rows=raw.map(r=>{const id=String(r.team_id??r.local_team_id??''),t=byId.get(id),original=String(r.team_name??r.name??t?.name??'');return {id,name:String(__cwRuTeamName(original)),original,crests:__cw864Crests(r,t),position:num(r.position),played:num(r.played),points:num(r.points),gf:num(r.goals_for),ga:num(r.goals_against)}});
  const fixtures=[];
  for(const round of __cw209Schedule?.rounds||[])for(const m of round.matches||[]){
   const id=String(m.id??m.match_id??''),h=String(m.home?.id??m.home?.team_id??''),a=String(m.away?.id??m.away?.team_id??'');
@@ -8189,7 +8196,9 @@ window.__ciao86ReadPlayers=async function(comp,force=false){
    const team=String(__cwRuTeamName(p.team_name??'')||'').trim();
    const id=String(p.player_id??p.provider_player_id??p.id??(name+'|'+team));
    if(seen.has(id))continue;seen.add(id);
-   rows.push({id,name,team,goals:num(p.goals),assists:num(p.assists),played:num(p.appearances??p.matches??p.played),minutes:num(p.minutes_played??p.minutes),xg:num(p.xg??p.expected_goals),xa:num(p.xa??p.expected_assists)});
+   const localTeam=__cw16TeamCatalog().find(t=>String(t.id??t.team_id)===String(p.local_team_id??p.team_id??'')||String(__cwRuTeamName(t.name??''))===team);
+   const crests=__cw864Crests(p,localTeam);
+   rows.push({id,name,team,original:String(p.name??p.player_name??''),originalTeam:String(p.team_name??''),crests,goals:num(p.goals),assists:num(p.assists),played:num(p.appearances??p.matches??p.played),minutes:num(p.minutes_played??p.minutes),xg:num(p.xg??p.expected_goals),xa:num(p.xa??p.expected_assists)});
   }
   rows.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
   __cw862PlayerCache.set(comp,{at:Date.now(),rows});return rows;
@@ -10631,7 +10640,7 @@ html.cw8523-ios #ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.c
 }
 </style>
 <script src="./ciao-quiz-v86.js?v=86.3.1"></script>
-<script src="./ciao-analytics-v86.js?v=86.3.1"></script>
-<link rel="stylesheet" href="./ciao-premium-v863.css?v=86.3.1">
+<script src="./ciao-analytics-v86.js?v=86.4"></script>
+<link rel="stylesheet" href="./ciao-premium-v863.css?v=86.4">
 </body>
 </html>
