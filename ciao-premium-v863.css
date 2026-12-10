@@ -215,3 +215,20 @@
 #ciao-miniapp-root .cw866-back svg{width:18px;height:18px}
 #ciao-miniapp-root .cw866-inline .cw864-screen-mark .cw82-logo{background:transparent!important;mix-blend-mode:screen}
 #ciao-miniapp-root .cw866-inline .cw864-screen-mark img{mix-blend-mode:screen}
+
+/* v86.7 — aligned tool arrows and keyboard-safe analytics search. */
+#ciao-miniapp-root .cw866-inline :is(.cw863-tool-card,.cw864-search-row){display:grid!important;grid-template-columns: auto minmax(0,1fr) 24px;align-items:center!important;column-gap:11px;text-align:left}
+#ciao-miniapp-root .cw866-inline :is(.cw863-tool-card,.cw864-search-row)>i{display:grid!important;place-items:center;align-self:center;justify-self:center;width:24px;height:24px;margin:0!important;padding:0!important;line-height:0;font-style:normal;transform:none!important}
+#ciao-miniapp-root .cw866-inline :is(.cw863-tool-card,.cw864-search-row)>i>svg{display:block;width:19px;height:19px;flex:none;margin:0!important;transform:none!important;vertical-align:middle}
+#ciao-miniapp-root .cw866-inline .cw866-back>svg{display:block;flex:0 0 18px;align-self:center}
+#ciao-miniapp-root .cw866-inline .cw867-picker-title{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 16px}
+#ciao-miniapp-root .cw866-inline .cw867-picker-title h2{margin:0}
+#ciao-miniapp-root .cw866-inline .cw867-picker-title p{margin:0}
+#ciao-miniapp-root[data-cw-design="80"].cw867-keyboard > .nav,
+#ciao-miniapp-root[data-cw-design="80"].cw867-keyboard > .nav > .nav-inner{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important}
+#ciao-miniapp-root[data-cw-design="80"].cw867-keyboard:not(.match-center-open):not(.club-profile-open) #ciao-main{padding-bottom:18px!important;scroll-padding-bottom:18px!important}
+#ciao-miniapp-root[data-cw-design="80"].cw867-picker:not(.match-center-open):not(.club-profile-open) .header{height:48px!important}
+#ciao-miniapp-root[data-cw-design="80"].cw867-picker:not(.match-center-open):not(.club-profile-open) .header .brand-logo{left:calc(50% - 65px)!important;width:34px!important;height:32px!important;top:8px!important}
+#ciao-miniapp-root[data-cw-design="80"].cw867-picker:not(.match-center-open):not(.club-profile-open) .header .brand>div{left:calc(50% + 17px)!important;top:15px!important}
+#ciao-miniapp-root[data-cw-design="80"].cw867-picker:not(.match-center-open):not(.club-profile-open) .header .brand h1{font-size:15px!important}
+#ciao-miniapp-root[data-cw-design="80"].cw867-picker:not(.match-center-open):not(.club-profile-open) #ciao-main{padding-top:10px!important}
