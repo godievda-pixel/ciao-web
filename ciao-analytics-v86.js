@@ -26,7 +26,7 @@ const css=document.createElement('style');css.textContent=
 '#ciao-miniapp-root .cw86-tools .cw86-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}'+
 '#ciao-miniapp-root .cw86-tools .cw86-actions button{flex:1;margin:0}';
 document.head.append(css);
-let overlay=null,locked=[],previousFocus=null,screen='menu',data=null,loading=false,error='',scores=new Map(),round=null,first=null,second=null,requestId=0,playerRows=[],playerA='',playerB='',comp='serie_a',playerError='',picker=null;
+let overlay=null,locked=[],previousFocus=null,screen='menu',data=null,loading=false,error='',scores=new Map(),round=null,first=null,second=null,requestId=0,playerRows=[],playerA='',playerB='',comp='serie_a',playerError='',picker=null,playerCoverage=null;
 function snapshot(){return window.__ciao86ReadTools?.()||{rows:[],fixtures:[]}}
 function open(){
  if(overlay||root.matches('.cw86-quiz-open,.subscription-locked,.match-center-open,.club-profile-open,.cw31-profile-open'))return;
@@ -95,7 +95,7 @@ function crest(row,kind='club'){
 }
 function compLogo(k){return window.__ciao86CompetitionLogo?.(k)||icon('table')}
 function normalize(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').trim()}
-function matchesSearch(row,q){const terms=normalize(q).split(' ').filter(Boolean),hay=normalize([row.name,row.team,row.original,row.originalTeam].filter(Boolean).join(' '));return terms.every(t=>hay.includes(t))}
+function matchesSearch(row,q){const terms=normalize(q).split(' ').filter(Boolean),hay=normalize([row.name,row.team,row.original,row.originalTeam,row.aliases].filter(Boolean).join(' '));return terms.every(t=>hay.includes(t))}
 function pickerList(){
  if(!picker)return '';
  const rows=picker.kind==='club'?data.rows:playerRows,other=picker.kind==='club'?(picker.slot===0?second:first):(picker.slot===0?playerB:playerA);
@@ -138,19 +138,21 @@ const comps=[['serie_a','Серия А'],['coppa_italia','Кубок Итали�
 
 function playerCompare(){
  const header=sectionTitle('Сравнение футболистов','Статистика текущего сезона',comp)+'<div class="cw864-competition-strip" role="group" aria-label="Турнир">'+comps.map(([k,n])=>'<button type="button" data-t-comp="'+k+'" aria-pressed="'+(comp===k)+'" class="'+(comp===k?'active':'')+'">'+compLogo(k)+'<span>'+n+'</span></button>').join('')+'</div>';
- if(loading)return header+'<p class="cw86-status">Загружаем статистику…</p>';
+ if(loading)return header+'<p class="cw86-status">'+(comp==='serie_a'?'Загружаем составы клубов Серии А…':'Загружаем статистику…')+'</p>';
  if(playerRows.length<2)return header+'<div class="cw86-panel"><p>'+esc(playerError||'Недостаточно данных для сравнения.')+'</p><button class="cw86-primary" data-t-player-retry>Повторить</button></div>';
+ const coverage=playerCoverage?.kind==='rosters'?(playerCoverage.complete?'Составы 20 клубов Серии А · '+playerRows.length+' игроков':'Загружено составов: '+playerCoverage.loaded+' из '+(playerCoverage.total||20)+' · каталог неполный'):'Список статистических лидеров турнира';
+ const coverageHtml='<div class="cw86-status">'+esc(coverage)+(playerCoverage?.kind==='rosters'&&!playerCoverage.complete?' <button type="button" class="cw86-option" data-t-player-retry>Повторить загрузку</button>':'')+'</div>';
  const ids=playerRows.map(rowId);if(!ids.includes(playerA))playerA='';if(!ids.includes(playerB)||playerB===playerA)playerB='';
- const a=playerRows.find(r=>r.id===playerA),b=playerRows.find(r=>r.id===playerB),top=header+pair(a,b,'player');
+ const a=playerRows.find(r=>r.id===playerA),b=playerRows.find(r=>r.id===playerB),top=header+coverageHtml+pair(a,b,'player');
  if(!a||!b)return top+'<p class="cw864-pair-hint">Найдите двух футболистов для сравнения.</p>';
  const per=(r,k)=>r[k]!=null&&r.minutes>0?(90*r[k]/r.minutes).toFixed(2):null;
  const sum=r=>r.goals!=null&&r.assists!=null?r.goals+r.assists:null;
  const values=[['Голы',a.goals,b.goals],['Передачи',a.assists,b.assists],['Гол + пас',sum(a),sum(b)],['Матчи',a.played,b.played],['Минуты',a.minutes,b.minutes],['Голы / 90',per(a,'goals'),per(b,'goals')],['xG',a.xg,b.xg],['xA',a.xa,b.xa]];
- return top+'<div class="cw863-heading"><h3>Статистика сезона</h3></div>'+metricRows(values)+'<p class="cw863-note">«—» означает отсутствие данных. Доступны футболисты из списка лидеров турнира.</p>';
+ return top+'<div class="cw863-heading"><h3>Статистика сезона</h3></div>'+metricRows(values)+'<p class="cw863-note">«—» означает отсутствие данных. Данные зависят от покрытия источника и выбранного турнира.</p>';
 }
 async function loadPlayers(force=false){
- const id=++requestId;loading=true;playerRows=[];playerError='';draw();
- try{const rows=await window.__ciao86ReadPlayers?.(comp,force);if(id!==requestId||!overlay)return;playerRows=Array.isArray(rows)?rows:[]}
+ const id=++requestId;loading=true;playerRows=[];playerError='';playerCoverage=null;draw();
+ try{const result=await window.__ciao86ReadPlayers?.(comp,force);if(id!==requestId||!overlay)return;playerRows=Array.isArray(result)?result:Array.isArray(result?.rows)?result.rows:[];playerCoverage=result?.coverage||null}
  catch(_){if(id!==requestId||!overlay)return;playerError='Не удалось загрузить статистику.'}
  finally{if(id===requestId&&overlay){loading=false;draw()}}
 }
