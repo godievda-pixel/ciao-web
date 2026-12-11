@@ -146,7 +146,7 @@ function playerCompare(){
  const per=(r,k)=>r[k]!=null&&r.minutes>0?(90*r[k]/r.minutes).toFixed(2):null;
  const sum=r=>r.goals!=null&&r.assists!=null?r.goals+r.assists:null;
  const values=[['Голы',a.goals,b.goals],['Передачи',a.assists,b.assists],['Гол + пас',sum(a),sum(b)],['Матчи',a.played,b.played],['Минуты',a.minutes,b.minutes],['Голы / 90',per(a,'goals'),per(b,'goals')],['xG',a.xg,b.xg],['xA',a.xa,b.xa]];
- return top+'<div class="cw863-heading"><h3>Статистика сезона</h3></div>'+metricRows(values)+'<p class="cw863-note">«—» означает отсутствие данных. Данные только Серии А. При отсутствии подтверждённой статистики показывается прочерк.</p>';
+ return top+'<div class="cw863-heading"><h3>Статистика сезона</h3></div>'+metricRows(values)+'<p class="cw863-note">«—» означает отсутствие данных. Данные только Серии А. При отсутствии подтверждённой статистики или неполном покрытии матчей показывается прочерк. Показатели относятся к указанному клубу.</p>';
 }
 async function loadPlayers(force=false){
  const id=++requestId;loading=true;playerRows=[];playerError='';playerCoverage=null;draw();
@@ -184,7 +184,7 @@ function startSearchDock(){
 }
 function resetSearchDock(){
  clearTimeout(blurTimer);searchSession=false;keyboardShrunk=false;focusPending=false;
- root.classList.remove('cw867-keyboard','cw867-picker');
+ root.classList.remove('cw867-keyboard');if(!picker)root.classList.remove('cw867-picker');
 }
 function leavePicker(){
  if(overlay?.contains(document.activeElement)&&document.activeElement?.matches('[data-t-search]'))document.activeElement.blur();
