@@ -224,11 +224,13 @@
 #ciao-miniapp-root .cw866-inline .cw867-picker-title{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 16px}
 #ciao-miniapp-root .cw866-inline .cw867-picker-title h2{margin:0}
 #ciao-miniapp-root .cw866-inline .cw867-picker-title p{margin:0}
-#ciao-miniapp-root[data-cw-design="80"].cw867-keyboard > .nav,
-#ciao-miniapp-root[data-cw-design="80"].cw867-keyboard > .nav > .nav-inner{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:none!important}
-#ciao-miniapp-root[data-cw-design="80"].cw867-keyboard:not(.match-center-open):not(.club-profile-open) #ciao-main{padding-bottom:18px!important;scroll-padding-bottom:18px!important}
+#ciao-miniapp-root[data-cw-design="80"][data-cw-screen="analytics"].cw867-picker.cw867-keyboard > .nav{display:none!important;pointer-events:none!important;transition:none!important}
+#ciao-miniapp-root[data-cw-design="80"][data-cw-screen="analytics"].cw867-picker.cw867-keyboard:not(.match-center-open):not(.club-profile-open) #ciao-main{padding-bottom:18px!important;scroll-padding-bottom:18px!important}
 #ciao-miniapp-root[data-cw-design="80"].cw867-picker:not(.match-center-open):not(.club-profile-open) .header{height:48px!important}
 #ciao-miniapp-root[data-cw-design="80"].cw867-picker:not(.match-center-open):not(.club-profile-open) .header .brand-logo{left:calc(50% - 65px)!important;width:34px!important;height:32px!important;top:8px!important}
 #ciao-miniapp-root[data-cw-design="80"].cw867-picker:not(.match-center-open):not(.club-profile-open) .header .brand>div{left:calc(50% + 17px)!important;top:15px!important}
 #ciao-miniapp-root[data-cw-design="80"].cw867-picker:not(.match-center-open):not(.club-profile-open) .header .brand h1{font-size:15px!important}
 #ciao-miniapp-root[data-cw-design="80"].cw867-picker:not(.match-center-open):not(.club-profile-open) #ciao-main{padding-top:10px!important}
+
+/* v86.8: a keyboard flag cannot hide the dock on any other route. */
+#ciao-miniapp-root[data-cw-design="80"][data-cw-screen="analytics"].cw867-picker.cw867-keyboard:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open):not(.cw86-tools-open) > .nav{display:none!important}

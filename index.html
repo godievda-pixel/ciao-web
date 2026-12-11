@@ -8178,7 +8178,7 @@ window.__ciao86LoadTools=async function(force=false){
 
 /* v86.5: roster-backed player search. Stats remain competition-specific. */
 const __cw862PlayerCache=new Map(),__cw862PlayerFlights=new Map();
-const __cw865Num=v=>v==null||v===''||typeof v==='boolean'||!Number.isFinite(Number(v))||Number(v)<0?null:Number(v);
+const __cw865Num=v=>v==null||(typeof v==='string'&&!v.trim())||typeof v==='boolean'||!Number.isFinite(Number(v))||Number(v)<0?null:Number(v);
 const __cw865NameKey=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').trim();
 const __cw865PlayerName=v=>['francesco camarda','f camarda','camarda','ф камарда','франческо камарда'].includes(__cw865NameKey(v))?'Франческо Камарда':__cwRuPlayerName(v);
 function __cw865Row(p,t,extra={}){
@@ -8193,11 +8193,11 @@ function __cw865SamePlayer(a,b){
  if(a.localId&&b.localId&&a.localId===b.localId&&__cw865NameKey(a.team)===__cw865NameKey(b.team))return true;
  return __cw865NameKey(a.team)===__cw865NameKey(b.team)&&[a.name,a.original].some(n=>__cw865NameKey(n)&&[b.name,b.original].some(m=>__cw865NameKey(n)===__cw865NameKey(m)));
 }
-function __cw865MergeRows(rows,next){
+function __cw865MergeRows(rows,next,preferStats=false){
  const idx=rows.findIndex(r=>__cw865SamePlayer(r,next));
  if(idx<0){rows.push(next);return}
  const old=rows[idx],merged={...old};
- for(const k of ['goals','assists','played','minutes','xg','xa'])if(merged[k]==null&&next[k]!=null)merged[k]=next[k];
+ for(const k of ['goals','assists','played','minutes','xg','xa'])if(next[k]!=null&&(preferStats||merged[k]==null))merged[k]=next[k];
  merged.aliases=[old.aliases,next.aliases,old.original,next.original].filter(Boolean).join(' ');
  if(!old.crests.length)merged.crests=next.crests;
  rows[idx]=merged;
@@ -8216,26 +8216,27 @@ async function __cw865SerieRosters(force){
  const catalog=__cw16TeamCatalog(),table=Array.isArray(S?.serie_a_table?.rows)?S.serie_a_table.rows:[];
  const teams=(table.length?table.map(r=>{const id=Number(r.team_id??r.local_team_id);return {...r,...catalog.find(t=>Number(t.id??t.team_id)===id),id,name:r.team_name??r.name??catalog.find(t=>Number(t.id??t.team_id)===id)?.name}}):catalog).filter(t=>Number(t.id??t.team_id)>0);
  const unique=[...new Map(teams.map(t=>[Number(t.id??t.team_id),t])).values()];
- let cursor=0,loaded=0;const batches=[];
+ let cursor=0,loaded=0,statsLoaded=0;const batches=[],dates=[];
  await Promise.all(Array.from({length:Math.min(4,unique.length)},async()=>{
   while(cursor<unique.length){
    const t=unique[cursor++],id=Number(t.id??t.team_id);
    try{
     const old=__cw16ScopeCacheGet(id,'serie_a');
     let d=old;
-    if(force||!d?.squad||!d?.player_stats){const fresh=await __cwOptClubRequest(id,['squad','stats'],'serie_a');d=__cw16MergeClub(old,fresh);__cw16ScopeCacheSet(id,'serie_a',d)}
-    if(d?.scope&&d.scope!=='serie_a')continue;
+    if(force||!d?.squad||!d?.player_stats||!d?.analyticsFetchedAt||Date.now()-d.analyticsFetchedAt>300000){const fresh=await __cwOptClubRequest(id,['squad','stats'],'serie_a');d={...fresh,analyticsFetchedAt:Date.now()};if(d?.scope==='serie_a')__cw16ScopeCacheSet(id,'serie_a',__cw16MergeClub(old,d))}
+    if(d?.scope!=='serie_a')continue;
     const squad=__cw79PlayerList(d),stats=Array.isArray(d?.player_stats?.players)?d.player_stats.players:[];
     const scopedTeam={...t,...d?.team,name:d?.team?.name??t.name};
     const local=[];
-    for(const p of squad){const row=__cw865Row(p,scopedTeam);if(row)__cw865MergeRows(local,row)}
-    for(const p of stats){const row=__cw865Row(p,scopedTeam);if(row)__cw865MergeRows(local,row)}
+    for(const p of squad){const row=__cw865Row(p,scopedTeam,{goals:null,assists:null,played:null,minutes:null,xg:null,xa:null});if(row)__cw865MergeRows(local,row)}
+    const statsOk=!d?.errors?.stats_serie_a&&stats.length>0;
+    if(statsOk){statsLoaded++;if(d.player_stats?.updated_at)dates.push(d.player_stats.updated_at);for(const p of stats){const row=__cw865Row(p,scopedTeam);if(row)__cw865MergeRows(local,row,true)}}
     if(squad.length)loaded++;
     batches.push(...local);
    }catch(_){}
   }
  }));
- return {rows:batches,loaded,total:unique.length};
+ return {rows:batches,loaded,statsLoaded,total:unique.length,updatedAt:dates.length===statsLoaded?dates.sort()[0]||null:null};
 }
 window.__ciao86ReadPlayers=async function(comp,force=false){
  if(comp!=='serie_a')return {rows:[],coverage:{kind:'rosters',complete:false}};
@@ -8244,13 +8245,12 @@ window.__ciao86ReadPlayers=async function(comp,force=false){
  if(__cw862PlayerFlights.has(comp))return __cw862PlayerFlights.get(comp);
  const job=(async()=>{
   const rosterJob=comp==='serie_a'?__cw865SerieRosters(force):Promise.resolve(null);
-  const [rosters,leaders]=await Promise.all([rosterJob,__cw865Leaders(comp,force).catch(()=>[])]);
+  const rosters=await rosterJob;
   const rows=[];
   for(const p of rosters?.rows||[])__cw865MergeRows(rows,p);
-  for(const p of leaders)__cw865MergeRows(rows,p);
   rows.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
   const uniqueIds=new Set();for(const p of rows){let id=p.id;if(uniqueIds.has(id))id+='|'+p.team+'|'+p.name;let n=1,base=id;while(uniqueIds.has(id))id=base+'|'+n++;p.id=id;uniqueIds.add(id)}
-  const coverage=rosters?{kind:'rosters',loaded:rosters.loaded,total:rosters.total,complete:rosters.total===20&&rosters.loaded===20}:{kind:'leaders',complete:false};
+  const coverage=rosters?{kind:'rosters',loaded:rosters.loaded,total:rosters.total,statsLoaded:rosters.statsLoaded,updatedAt:rosters.updatedAt,complete:rosters.total===20&&rosters.loaded===20&&rosters.statsLoaded===20}:{kind:'leaders',complete:false};
   const result={rows,coverage};
   __cw862PlayerCache.set(comp,{at:Date.now(),result});return result;
  })().finally(()=>__cw862PlayerFlights.delete(comp));
@@ -10694,16 +10694,16 @@ html.cw8523-ios #ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.c
 #ciao-miniapp-root[data-cw-design="80"]:not([data-cw86-quiz-enabled="1"][data-cw86-quiz-loaded="1"]) > .nav [data-cw86-rating-nav]{order:2}
 #ciao-miniapp-root[data-cw-design="80"]:not([data-cw86-quiz-enabled="1"][data-cw86-quiz-loaded="1"]) > .nav [data-tab="calendar"]{order:3}
 #ciao-miniapp-root[data-cw-design="80"]:not([data-cw86-quiz-enabled="1"][data-cw86-quiz-loaded="1"]) > .nav [data-tab="seriea"]{order:4}
-#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open):not(.cw86-tools-open):not(.cw867-keyboard) > .nav{
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open):not(.cw86-tools-open) > .nav{
  display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:auto 0 0!important;transform:none!important;z-index:30!important;min-height:0!important;background:transparent!important;box-shadow:none!important;border:0!important;
  padding-bottom:calc(7px + max(env(safe-area-inset-bottom,0px),var(--ciao-safe-bottom,0px)))!important;
 }
-#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open):not(.cw86-tools-open):not(.cw867-keyboard) > .nav > .nav-inner{
+#ciao-miniapp-root[data-cw-design="80"]:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open):not(.cw86-tools-open) > .nav > .nav-inner{
  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
 }
 </style>
 <script src="./ciao-quiz-v86.js?v=86.3.1"></script>
-<script src="./ciao-analytics-v86.js?v=86.7"></script>
-<link rel="stylesheet" href="./ciao-premium-v863.css?v=86.7">
+<script src="./ciao-analytics-v86.js?v=86.8"></script>
+<link rel="stylesheet" href="./ciao-premium-v863.css?v=86.8">
 </body>
 </html>

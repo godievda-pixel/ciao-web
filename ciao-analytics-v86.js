@@ -33,7 +33,7 @@ function open(){
  overlay=document.createElement('section');overlay.className='cw86-tools cw866-inline';overlay.setAttribute('aria-label','Аналитика Ciao Web');
  main.replaceChildren(overlay);main.scrollTop=0;draw();
 }
-function close(){if(!overlay)return;leavePicker();requestId++;overlay.remove();overlay=null;loading=false;}
+function close(){leavePicker();if(!overlay)return;requestId++;overlay.remove();overlay=null;loading=false;}
 window.__ciao866AnalyticsRender=open;window.__ciao866AnalyticsLeave=close;
 function rowId(x){return String(x.id)}
 function validRows(rows){return Array.isArray(rows)&&rows.length===20&&new Set(rows.map(rowId)).size===20&&rows.every(r=>r.id&&r.name&&Number.isInteger(r.played)&&r.played>=0&&r.played<=38&&Number.isInteger(r.points)&&Number.isInteger(r.gf)&&Number.isInteger(r.ga)&&r.gf>=0&&r.ga>=0)}
@@ -138,7 +138,7 @@ function playerCompare(){
  const header=sectionTitle('Сравнение футболистов','Серия А · текущий сезон','serie_a');
  if(loading)return header+'<p class="cw86-status">Загружаем составы клубов Серии А…</p>';
  if(playerRows.length<2)return header+'<div class="cw86-panel"><p>'+esc(playerError||'Недостаточно данных для сравнения.')+'</p><button class="cw86-primary" data-t-player-retry>Повторить</button></div>';
- const coverage=playerCoverage?.kind==='rosters'?(playerCoverage.complete?'Составы 20 клубов Серии А · '+playerRows.length+' игроков':'Загружено составов: '+playerCoverage.loaded+' из '+(playerCoverage.total||20)+' · каталог неполный'):'Статистические лидеры Серии А';
+ const coverage=playerCoverage?.kind==='rosters'?'Составы: '+playerCoverage.loaded+' из '+(playerCoverage.total||20)+' клубов · '+playerRows.length+' игроков. Статистика: '+(playerCoverage.statsLoaded??0)+' из '+(playerCoverage.total||20)+' клубов'+(playerCoverage.updatedAt?' · '+new Date(playerCoverage.updatedAt).toLocaleDateString('ru-RU'):''):'Статистика Серии А недоступна';
  const coverageHtml='<div class="cw86-status">'+esc(coverage)+(playerCoverage?.kind==='rosters'&&!playerCoverage.complete?' <button type="button" class="cw86-option" data-t-player-retry>Повторить загрузку</button>':'')+'</div>';
  const ids=playerRows.map(rowId);if(!ids.includes(playerA))playerA='';if(!ids.includes(playerB)||playerB===playerA)playerB='';
  const a=playerRows.find(r=>r.id===playerA),b=playerRows.find(r=>r.id===playerB),top=header+coverageHtml+pair(a,b,'player');
@@ -146,7 +146,7 @@ function playerCompare(){
  const per=(r,k)=>r[k]!=null&&r.minutes>0?(90*r[k]/r.minutes).toFixed(2):null;
  const sum=r=>r.goals!=null&&r.assists!=null?r.goals+r.assists:null;
  const values=[['Голы',a.goals,b.goals],['Передачи',a.assists,b.assists],['Гол + пас',sum(a),sum(b)],['Матчи',a.played,b.played],['Минуты',a.minutes,b.minutes],['Голы / 90',per(a,'goals'),per(b,'goals')],['xG',a.xg,b.xg],['xA',a.xa,b.xa]];
- return top+'<div class="cw863-heading"><h3>Статистика сезона</h3></div>'+metricRows(values)+'<p class="cw863-note">«—» означает отсутствие данных. Данные только Серии А; полнота зависит от источника.</p>';
+ return top+'<div class="cw863-heading"><h3>Статистика сезона</h3></div>'+metricRows(values)+'<p class="cw863-note">«—» означает отсутствие данных. Данные только Серии А. При отсутствии подтверждённой статистики показывается прочерк.</p>';
 }
 async function loadPlayers(force=false){
  const id=++requestId;loading=true;playerRows=[];playerError='';playerCoverage=null;draw();
@@ -164,7 +164,7 @@ function searchViewport(){
 }
 function syncSearchDock(){
  keyboardFrame=0;
- if(!searchSession)return;
+ if(!searchSession||!picker||!overlay?.isConnected||root.dataset.cwScreen!=='analytics'){resetSearchDock();return;}
  const {h,w}=searchViewport();
  if(!Number.isFinite(h))return;
  if(Math.abs(w-searchWidth)>40){searchWidth=w;searchBase=h;keyboardShrunk=false;}
@@ -182,13 +182,18 @@ function startSearchDock(){
  if(!searchSession){searchBase=h;searchWidth=w;keyboardShrunk=false;}
  searchSession=true;focusPending=true;root.classList.add('cw867-keyboard');queueSearchDock();
 }
+function resetSearchDock(){
+ clearTimeout(blurTimer);searchSession=false;keyboardShrunk=false;focusPending=false;
+ root.classList.remove('cw867-keyboard','cw867-picker');
+}
 function leavePicker(){
  if(overlay?.contains(document.activeElement)&&document.activeElement?.matches('[data-t-search]'))document.activeElement.blur();
- picker=null;root.classList.remove('cw867-picker');focusPending=false;
- queueSearchDock();
+ picker=null;resetSearchDock();
 }
 root.addEventListener('focusin',e=>{if(picker&&overlay?.contains(e.target)&&e.target.matches('[data-t-search]'))startSearchDock()});
 root.addEventListener('focusout',e=>{if(!e.target.matches?.('[data-t-search]'))return;clearTimeout(blurTimer);blurTimer=setTimeout(()=>{if(!document.activeElement?.matches('[data-t-search]'))focusPending=false;queueSearchDock()},80)});
+root.addEventListener('click',e=>{if(e.target.closest?.('.nav button[data-tab]'))resetSearchDock()},true);
+new MutationObserver(()=>{if(root.dataset.cwScreen!=='analytics')resetSearchDock()}).observe(root,{attributes:true,attributeFilter:['data-cw-screen']});
 window.visualViewport?.addEventListener('resize',queueSearchDock,{passive:true});
 window.addEventListener('resize',queueSearchDock,{passive:true});
 try{window.Telegram?.WebApp?.onEvent?.('viewportChanged',queueSearchDock)}catch(_){}
