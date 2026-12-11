@@ -265,3 +265,24 @@
 @keyframes cw87Wrong{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
 @keyframes cw87Reveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#ciao-miniapp-root .cw86-quiz *{animation:none!important;transition:none!important}}
+
+/* Monthly quiz: shared app header and scroll area, no separate overlay or dock. */
+#ciao-miniapp-root[data-cw-design="80"] #ciao-main .cw88-inline{position:relative!important;inset:auto!important;display:block!important;overflow:visible!important;background:transparent!important;max-width:100%;width:100%!important;height:auto!important;min-height:0!important;padding:0!important;z-index:auto!important;box-shadow:none!important;border:0!important}
+#ciao-miniapp-root .cw88-subhead{display:flex;align-items:center;gap:12px;margin:0 0 14px;color:#b9c9ed}
+#ciao-miniapp-root .cw88-subhead .cw866-back{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #718fdb55;border-radius:13px;background:#17274d;color:#f4f7ff;font:750 11px/1.3 Manrope,sans-serif}
+#ciao-miniapp-root .cw88-subhead .cw866-back svg{width:18px;height:18px}
+#ciao-miniapp-root .cw88-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#ciao-miniapp-root .cw88-meta span,#ciao-miniapp-root .cw88-status{padding:7px 10px;border-radius:10px;background:#ffffff12;color:#dbe5ff;font-size:12px}
+#ciao-miniapp-root .cw88-status{margin:0 0 12px}
+#ciao-miniapp-root .cw88-timer{margin:12px 0;padding:12px 14px;border:1px solid #7d9cf45e;border-radius:15px;background:#15254d}
+#ciao-miniapp-root .cw88-timer>div:first-child{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#ciao-miniapp-root .cw88-timer strong{font:800 18px/1 Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+#ciao-miniapp-root .cw88-timer small{font-size:12px;color:#c0d0f0}
+#ciao-miniapp-root .cw88-timer-track{height:6px;border-radius:9px;background:#ffffff18;overflow:hidden}
+#ciao-miniapp-root .cw88-timer-track i{height:100%;display:block;background:#7297ff;border-radius:9px;transition:width .2s linear}
+#ciao-miniapp-root .cw88-timer.urgent{border-color:#e66a78;color:#ffb4bb}
+#ciao-miniapp-root .cw88-timer.urgent i{background:#e66a78}
+#ciao-miniapp-root .cw88-rank{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:12px 0;border-top:1px solid #718fdb55}
+#ciao-miniapp-root .cw88-rank strong{color:#9bbaff;font-family:Unbounded,sans-serif}
+#ciao-miniapp-root .cw88-inline .cw863-hero-title{text-transform:capitalize}
+#ciao-miniapp-root .cw88-inline .cw86-primary{margin-bottom:10px}

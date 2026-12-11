@@ -5897,9 +5897,9 @@ function __cw38AfterRender(){__cw38DecorateNavigation();__cw38PatchPhase(matchDa
 function __cw38PrimeVisibleImages(){clearTimeout(__cw38ImagePrimeTimer);__cw38ImagePrimeTimer=setTimeout(()=>{try{const srcs=[...root.querySelectorAll('img')].filter(img=>{const r=img.getBoundingClientRect();return r.bottom>-120&&r.top<innerHeight+500}).map(img=>img.currentSrc||img.src).filter(Boolean).slice(0,36);for(const src of new Set(srcs)){const im=new Image();im.decoding='async';im.src=src}}catch(_e){}},140)}
 root.addEventListener('error',e=>{const img=e.target;if(typeof HTMLImageElement==='undefined'||!(img instanceof HTMLImageElement)||img.dataset.cw38Failed==='1')return;img.dataset.cw38Failed='1';const letter=String(img.alt||'?').trim().slice(0,1).toUpperCase()||'•',svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#101b39"/><circle cx="32" cy="32" r="20" fill="#17264d" stroke="#52658f"/><text x="32" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#d9e1f5">${__cw38Esc(letter)}</text></svg>`;img.classList.add('cw38-img-fallback-src');img.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg)},true);
 
-function __cw38TelegramBack(){try{if(matchViewId){closeMatchCenter();return}if(clubViewId){closeClubProfile();return}if(__cwHomeExternalCenter){__cwHomeExternalCenter=null;__cwHomeExternalCenterOverview=null;__cwHomeExternalCenterLoading=false;render();return}}catch(_e){}}
+function __cw38TelegramBack(){try{if(tab==='quiz'&&!matchViewId&&!clubViewId){if(!window.__ciaoQuizRouteBack?.()){tab='predict';render()}return}if(matchViewId){closeMatchCenter();return}if(clubViewId){closeClubProfile();return}if(__cwHomeExternalCenter){__cwHomeExternalCenter=null;__cwHomeExternalCenterOverview=null;__cwHomeExternalCenterLoading=false;render();return}}catch(_e){}}
 let __cw38TgBackBound=false;
-function __cw38TelegramSync(){try{const tgx=window.Telegram?.WebApp,b=tgx?.BackButton,need=!!(matchViewId||clubViewId||__cwHomeExternalCenter);if(b){if(!__cw38TgBackBound){b.onClick(__cw38TelegramBack);__cw38TgBackBound=true}need?b.show():b.hide()}}catch(_e){}}
+function __cw38TelegramSync(){try{const tgx=window.Telegram?.WebApp,b=tgx?.BackButton,need=!!(matchViewId||clubViewId||__cwHomeExternalCenter||tab==='quiz');if(b){if(!__cw38TgBackBound){b.onClick(__cw38TelegramBack);__cw38TgBackBound=true}need?b.show():b.hide()}}catch(_e){}}
 function __cw38CanSwipeBack(){return !!(matchViewId||clubViewId||__cwHomeExternalCenter)}
 root.addEventListener('touchstart',e=>{const t=e.touches?.[0];if(!t||t.clientX>24||!__cw38CanSwipeBack()||e.target.closest?.('.mc-tabs,.mc-lineup-switch,.rounds,.cwtt2-nav,.cwtt2-subnav,.cw38-home-live-list'))return;__cw38Swipe={x:t.clientX,y:t.clientY,at:Date.now()}},{passive:true});
 root.addEventListener('touchend',e=>{if(!__cw38Swipe)return;const t=e.changedTouches?.[0],s=__cw38Swipe;__cw38Swipe=null;if(!t)return;const dx=t.clientX-s.x,dy=Math.abs(t.clientY-s.y);if(dx>72&&dy<55&&Date.now()-s.at<700){try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light')}catch(_e){}__cw38TelegramBack()}},{passive:true});
@@ -8274,8 +8274,13 @@ __cw16StatsHtml=function(d){
 };
 root.addEventListener('click',async e=>{if(!e.target.closest?.('[data-cw869-stats-retry]')||!clubViewId)return;const id=Number(clubViewId),scope=clubViewScope;try{const fresh=await __cwOptClubRequest(id,['squad','stats'],scope);if(Number(clubViewId)!==id||clubViewScope!==scope)return;clubViewData=__cw16MergeClub(clubViewData,fresh);__cw16ScopeCacheSet(id,scope,clubViewData);render()}catch(_){toast('Не удалось обновить статистику')}});
 /* v86.6: Analytics is a normal route using the shared header and scroll viewport. */
+window.__ciaoQuizOpenRoute=()=>{if(!window.__ciaoQuizBetaContext?.().allowed)return;tab='quiz';render()};
 const __cw866RenderBase=render;
 render=function(...args){
+ if(tab==='quiz'&&!matchViewId&&!clubViewId&&!__cwHomeExternalCenter&&!root.classList.contains('subscription-locked')&&window.__ciaoQuizBetaContext?.().allowed&&typeof window.__ciaoQuizRouteRender==='function'){
+  applyViewport();__cw86NavSync();window.__ciao866AnalyticsLeave?.();root.classList.remove('cw38-profile2-open','cw43-profile-themed','cw86-quiz-open');root.removeAttribute('data-cwpred-screen-theme');root.removeAttribute('data-cwtt2-theme');root.removeAttribute('data-cwmt-screen-theme');root.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));__cw80SyncDesign();if(window.__ciaoQuizRouteRender()){__cw84QueueHeader();__cw38TelegramSync();return}tab='predict';
+ }
+ window.__ciaoQuizRouteLeave?.();
  if(tab==='analytics'&&!matchViewId&&!clubViewId&&!__cwHomeExternalCenter&&!root.classList.contains('subscription-locked')&&typeof window.__ciao866AnalyticsRender==='function'){
   applyViewport();__cw86NavSync();
   root.classList.remove('cw38-profile2-open','cw43-profile-themed');
@@ -10719,8 +10724,8 @@ html.cw8523-ios #ciao-miniapp-root[data-cw-design="80"]:is(.match-center-open,.c
  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
 }
 </style>
-<script src="./ciao-quiz-v86.js?v=87.0"></script>
+<script src="./ciao-quiz-v86.js?v=88.0"></script>
 <script src="./ciao-analytics-v86.js?v=86.9"></script>
-<link rel="stylesheet" href="./ciao-premium-v863.css?v=87.0">
+<link rel="stylesheet" href="./ciao-premium-v863.css?v=88.0">
 </body>
 </html>
