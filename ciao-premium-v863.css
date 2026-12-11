@@ -234,3 +234,34 @@
 
 /* v86.8: a keyboard flag cannot hide the dock on any other route. */
 #ciao-miniapp-root[data-cw-design="80"][data-cw-screen="analytics"].cw867-picker.cw867-keyboard:not(.match-center-open):not(.club-profile-open):not(.subscription-locked):not(.cw31-profile-open):not(.cw86-quiz-open):not(.cw86-tools-open) > .nav{display:none!important}
+
+/* v87 private Ciao Quiz studio */
+#ciao-miniapp-root .cw87-studio-entry,#ciao-miniapp-root .cw87-pack{padding:16px;border:1px solid #6c8cdb46;border-radius:20px;background:linear-gradient(145deg,#192e62,#111f43);margin:0 0 12px}
+#ciao-miniapp-root .cw87-studio-entry h3{margin:10px 0 4px;font-size:17px}
+#ciao-miniapp-root .cw87-pack h3{margin:0 0 4px}
+#ciao-miniapp-root .cw87-pack small{color:#adbee9;font-size:11px}
+#ciao-miniapp-root .cw87-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#ciao-miniapp-root .cw87-button,#ciao-miniapp-root .cw87-danger{min-height:40px;padding:8px 12px;border:1px solid #718fdb55;border-radius:12px;background:#1a3064;color:#e5edff;font:700 12px/1.3 Manrope,sans-serif}
+#ciao-miniapp-root .cw87-danger{background:#462b43;color:#ffc8cf;border-color:#bc718a55}
+#ciao-miniapp-root .cw87-field{display:flex;flex-direction:column;gap:7px;margin:0 0 13px;color:#c7d7fa;font:650 12px/1.4 Manrope,sans-serif}
+#ciao-miniapp-root .cw87-field :is(input,textarea,select),#ciao-miniapp-root .cw87-choice>input:not([type=checkbox]):not([type=radio]){width:100%;min-width:0;padding:12px;border:1px solid #718fdb55;border-radius:12px;background:#0d1834;color:#f7f9ff;font:500 16px/1.4 Manrope,sans-serif;box-sizing:border-box}
+#ciao-miniapp-root .cw87-field textarea{resize:vertical;min-height:88px}
+#ciao-miniapp-root .cw87-choice{display:grid;grid-template-columns:24px minmax(0,1fr) 40px;align-items:center;gap:7px;margin-bottom:8px}
+#ciao-miniapp-root .cw87-choice input:is([type=radio],[type=checkbox]){width:20px;height:20px;accent-color:#6e91ff}
+#ciao-miniapp-root .cw87-confirm,#ciao-miniapp-root .cw87-message{padding:11px;margin:8px 0;border-radius:12px;background:#26375d;border:1px solid #7893d955;color:#f1f5ff;font-size:12px}
+#ciao-miniapp-root .cw87-question-row{display:flex;flex-direction:column;gap:5px}
+#ciao-miniapp-root .cw87-question-image{width:100%;max-height:300px;object-fit:contain;display:block;margin-top:12px;border-radius:14px;background:#0d1730}
+#ciao-miniapp-root .cw87-order{background:#102047;border:1px solid #718fdb55;padding:12px;border-radius:12px;line-height:1.9;margin-bottom:10px}
+#ciao-miniapp-root .cw86-answer.cw87-picked{background:#284db0;border-color:#9bbaff}
+#ciao-miniapp-root .cw86-quiz .cw86-answer.right{animation:cw87Good .45s cubic-bezier(.2,.8,.2,1) both}
+#ciao-miniapp-root .cw86-quiz .cw86-answer.wrong{animation:cw87Wrong .4s ease both}
+#ciao-miniapp-root .cw86-quiz .cw863-feedback{animation:cw87Reveal .35s ease both}
+#ciao-miniapp-root .cw86-quiz .cw863-feedback.correct>span{animation:cw87Good .5s ease both}
+#ciao-miniapp-root .cw86-quiz .cw863-feedback.incorrect>span{animation:cw87Wrong .4s ease both}
+#ciao-miniapp-root .cw86-launch .cw86-mark svg{width:24px;height:24px}
+#ciao-miniapp-root .cw86-launch .cw86-arrow{display:grid;place-items:center;flex:0 0 24px;width:24px}
+#ciao-miniapp-root .cw86-launch .cw86-arrow svg{width:19px;height:19px}
+@keyframes cw87Good{0%{transform:scale(.97);box-shadow:0 0 0 0 #48d6a86a}55%{transform:scale(1.015);box-shadow:0 0 0 9px #48d6a800}100%{transform:scale(1)}}
+@keyframes cw87Wrong{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes cw87Reveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#ciao-miniapp-root .cw86-quiz *{animation:none!important;transition:none!important}}
